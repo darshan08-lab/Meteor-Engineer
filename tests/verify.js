@@ -266,4 +266,31 @@ assert.strictEqual(engine.player.materials, matsBefore - 20);
 engine.player.handleCancelOrRemove(640, 210);
 assert.strictEqual(engine.player.materials, matsBefore);
 
-console.log("All Phase 18 responsive controls and player input tests passed.");
+// Phase 19 comprehensive checks: pause blocks updates & input, all 6 levels valid, victory/defeat states terminal
+for (let lvl = 1; lvl <= 6; lvl += 1) {
+  assert.strictEqual(engine.startCampaignLevel(lvl), true);
+  assert.strictEqual(engine.currentLevel.id, lvl);
+  assert.ok(engine.currentLevel.waves.length >= 2);
+  assert.ok(engine.station.modules.length >= 1);
+}
+
+// Verify pause freezes missionTime and blocks barrier placement
+engine.startCampaignLevel(1);
+engine.startNextWave();
+const timeBeforePause = engine.missionTime;
+engine.togglePause();
+assert.strictEqual(engine.scene, SCENE.PAUSED);
+engine.update(0.5);
+assert.strictEqual(engine.missionTime, timeBeforePause);
+assert.strictEqual(engine.tryPlaceBarrier(640, 210, 0, "basic"), false);
+engine.togglePause();
+assert.strictEqual(engine.scene, SCENE.WAVE);
+
+// Verify game stops on defeat and does not keep transitioning
+engine.station.applyDamage(500);
+engine.handleStationHit(new Meteor({ type: "heavy", x: 640, y: 360, vx: 0, vy: 0 }), null, 500);
+assert.strictEqual(engine.scene, SCENE.DEFEAT);
+engine.finishMission(true);
+assert.strictEqual(engine.scene, SCENE.DEFEAT);
+
+console.log("All Phase 19 comprehensive verification tests passed.");

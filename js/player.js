@@ -226,9 +226,13 @@
 
     handleCancelOrRemove(x, y) {
       if (!this.engine.isConstructionAllowed()) return;
+      if (this.repairMode) {
+        this.repairMode = false;
+        if (this.engine.ui && this.engine.ui.refreshHud) this.engine.ui.refreshHud();
+        return;
+      }
       if (this.engine.tryRemoveBarrierAt(x, y)) return;
       this.preview.active = false;
-      this.repairMode = false;
     }
   }
 

@@ -199,7 +199,7 @@
     }
 
     tryPlaceBarrier(x, y, angle, typeId) {
-      if (!this.barrierManager || !this.player) return false;
+      if (!this.barrierManager || !this.player || !this.isConstructionAllowed()) return false;
       const result = this.barrierManager.placeBarrier(
         x,
         y,
@@ -562,6 +562,10 @@
     }
 
     renderBackdrop(ctx) {
+      const env = this.currentLevel && this.scene !== SCENE.MENU ? this.currentLevel.environment : null;
+      const centerTint = env && env.tint ? env.tint : "#0b1a36";
+      const planetColor = env && env.planetColor ? env.planetColor : "rgba(68, 178, 255, 0.45)";
+
       const bg = ctx.createRadialGradient(
         LOGICAL_WIDTH * 0.5,
         LOGICAL_HEIGHT * 0.5,
@@ -570,16 +574,24 @@
         LOGICAL_HEIGHT * 0.5,
         LOGICAL_WIDTH * 0.72
       );
-      bg.addColorStop(0, "#0b1a36");
+      bg.addColorStop(0, centerTint);
       bg.addColorStop(0.6, "#060e20");
       bg.addColorStop(1, "#02050d");
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
+      if (env && env.solarFlare) {
+        const flare = ctx.createRadialGradient(LOGICAL_WIDTH * 0.92, LOGICAL_HEIGHT * 0.14, 20, LOGICAL_WIDTH * 0.92, LOGICAL_HEIGHT * 0.14, 340);
+        flare.addColorStop(0, "rgba(255, 130, 45, 0.28)");
+        flare.addColorStop(1, "rgba(255, 70, 20, 0)");
+        ctx.fillStyle = flare;
+        ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      }
+
       // Distant planets
       const p1 = ctx.createRadialGradient(1060, 165, 16, 1060, 165, 92);
-      p1.addColorStop(0, "rgba(68, 178, 255, 0.45)");
-      p1.addColorStop(0.7, "rgba(18, 56, 118, 0.30)");
+      p1.addColorStop(0, planetColor);
+      p1.addColorStop(0.7, "rgba(18, 56, 118, 0.28)");
       p1.addColorStop(1, "rgba(8, 20, 48, 0)");
       ctx.fillStyle = p1;
       ctx.beginPath();

@@ -18,6 +18,8 @@
       this.hudEl = document.getElementById("hud-overlay");
       this.soundEnabled = true;
       this.engine = null;
+      this._lastPaletteSig = "";
+      this._lastObjSig = "";
       this.bindMenuNavigation();
       this.bindHudControls();
     }
@@ -331,6 +333,11 @@
       if (!container || !this.engine || !this.engine.player || !window.ME.BARRIER_TYPES) return;
       const types = window.ME.BARRIER_TYPES;
       const player = this.engine.player;
+      const canBuild = this.engine.isConstructionAllowed();
+      const sig = `${player.unlockedTypes.join(",")}|${player.selectedType}|${player.repairMode}|${player.materials}|${canBuild}`;
+      if (sig === this._lastPaletteSig) return;
+      this._lastPaletteSig = sig;
+
       container.innerHTML = "";
 
       Object.values(types).forEach((preset) => {
@@ -338,10 +345,11 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `barrier-btn${player.selectedType === preset.id && !player.repairMode ? " selected" : ""}`;
-        btn.disabled = !unlocked || player.materials < preset.cost || !this.engine.isConstructionAllowed();
+        btn.disabled = !unlocked || player.materials < preset.cost || !canBuild;
         btn.innerHTML = `<span>[${preset.key}] ${preset.shortName}</span><small>${unlocked ? `Cost ${preset.cost}` : "Locked"}</small>`;
         btn.addEventListener("click", () => {
           player.selectBarrierType(preset.id);
+          this._lastPaletteSig = "";
           this.refreshHud();
         });
         container.appendChild(btn);
@@ -403,9 +411,13 @@
           .filter((m) => m.id !== "core")
           .map((m) => `<li class="${m.alive ? "obj-ok" : "obj-fail"}">&bull; ${m.name}: ${Math.max(0, Math.round((m.health / m.maxHealth) * 100))}%</li>`)
           .join("");
-        objList.innerHTML = level.objectives
+        const nextHtml = level.objectives
           .map((obj) => `<li class="${healthPct >= minHp ? "obj-ok" : "obj-fail"}">&bull; ${obj}</li>`)
           .join("") + modStatuses;
+        if (nextHtml !== this._lastObjSig) {
+          this._lastObjSig = nextHtml;
+          objList.innerHTML = nextHtml;
+        }
       }
 
       const tutEl = document.getElementById("hud-tutorial-banner");
