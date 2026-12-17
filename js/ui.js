@@ -24,6 +24,12 @@
       });
     }
 
+    onSceneChange(scene) {
+      if (scene === window.ME.SCENE.MENU) {
+        this.showScreen("menu");
+      }
+    }
+
     bindMenuNavigation() {
       const bind = (id, fn) => {
         const el = document.getElementById(id);
