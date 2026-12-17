@@ -149,4 +149,14 @@ assert.strictEqual(engine.currentLevel.waves.length, 3);
 const reinfPlace = engine.tryPlaceBarrier(640, 210, 0, "reinforced");
 assert.strictEqual(reinfPlace, true);
 
-console.log("All Phase 11 Level 2 tests passed.");
+// Test Level 3 heavy storm, energy barriers, and tighter build perimeter
+assert.strictEqual(engine.startCampaignLevel(3), true);
+assert.ok(engine.player.unlockedTypes.includes("energy"));
+assert.strictEqual(engine.currentLevel.waves.length, 4);
+assert.strictEqual(engine.barrierManager.maxBuildRadius, 290);
+// Outside 290 radius should fail in Level 3
+assert.strictEqual(engine.tryPlaceBarrier(640, 40, 0, "energy"), false);
+// Inside allowed zone should succeed
+assert.strictEqual(engine.tryPlaceBarrier(450, 360, Math.PI / 2, "energy"), true);
+
+console.log("All Phase 12 Level 3 tests passed.");

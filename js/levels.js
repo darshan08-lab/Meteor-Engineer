@@ -117,6 +117,82 @@
           ]
         }
       ]
+    },
+    {
+      id: 3,
+      name: "The Heavy Storm",
+      difficulty: "Medium",
+      description: "Dense asteroid field with tight build space and high-impact Heavy Meteors.",
+      story: "A heavy meteor storm is approaching the station.",
+      environment: {
+        tint: "#111c3a",
+        planetColor: "rgba(255, 130, 82, 0.38)",
+        asteroidBelt: true
+      },
+      modules: ["core", "reactor", "power"],
+      requiredModules: ["core", "reactor"],
+      stationMaxHealth: 120,
+      startingMaterials: 195,
+      unlockedBarriers: ["basic", "reinforced", "energy"],
+      repairsPerWave: 2,
+      zoneConfig: {
+        minBuildRadius: 115,
+        maxBuildRadius: 290
+      },
+      tutorialHint: "Energy Barriers [3] absorb heavy impact wear. Watch thick orange warning rings for Heavy Meteors and use Repair [F] between waves!",
+      objectives: [
+        "Protect the Fusion Reactor & Central Hub",
+        "Survive 4 heavy meteor waves",
+        "Maintain at least 50% station health"
+      ],
+      starThresholds: {
+        minHealth: 50,
+        twoStarHealth: 72,
+        threeStarHealth: 86,
+        threeStarMaterialRatio: 0.12
+      },
+      waves: [
+        {
+          materialBonus: 50,
+          entries: [
+            { type: "heavy", angle: Math.PI, delay: 0.4, targetModule: "reactor" },
+            { type: "small", angle: -Math.PI * 0.5, delay: 1.5 },
+            { type: "medium", angle: 0.2, delay: 2.4, targetModule: "power" },
+            { type: "small", angle: Math.PI * 0.75, delay: 3.4 }
+          ]
+        },
+        {
+          materialBonus: 55,
+          entries: [
+            { type: "heavy", angle: -Math.PI * 0.85, delay: 0.4, targetModule: "reactor" },
+            { type: "medium", angle: Math.PI * 0.85, delay: 1.3, targetModule: "reactor" },
+            { type: "small", angle: 0, delay: 2.2, speedScale: 1.15 },
+            { type: "medium", angle: -Math.PI * 0.25, delay: 3.0 },
+            { type: "small", angle: Math.PI * 0.35, delay: 3.9, speedScale: 1.15 }
+          ]
+        },
+        {
+          materialBonus: 55,
+          entries: [
+            { type: "heavy", angle: Math.PI * 0.95, delay: 0.3, targetModule: "reactor" },
+            { type: "heavy", angle: -0.1, delay: 1.6, targetModule: "power" },
+            { type: "medium", angle: -Math.PI * 0.5, delay: 2.6 },
+            { type: "small", angle: Math.PI * 0.5, delay: 3.3, speedScale: 1.2 },
+            { type: "small", angle: -Math.PI * 0.7, delay: 4.1, speedScale: 1.2 }
+          ]
+        },
+        {
+          materialBonus: 0,
+          entries: [
+            { type: "heavy", angle: Math.PI, delay: 0.3, targetModule: "reactor" },
+            { type: "medium", angle: -Math.PI * 0.75, delay: 1.2, targetModule: "reactor" },
+            { type: "heavy", angle: 0.15, delay: 2.2 },
+            { type: "medium", angle: Math.PI * 0.5, delay: 3.1 },
+            { type: "small", angle: -Math.PI * 0.35, delay: 3.8, speedScale: 1.2 },
+            { type: "small", angle: Math.PI * 0.8, delay: 4.5, speedScale: 1.2 }
+          ]
+        }
+      ]
     }
   ];
 

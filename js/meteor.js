@@ -379,17 +379,28 @@
       for (const lane of this.previewLanes) {
         const clampedX = Math.max(28, Math.min(this.worldWidth - 28, lane.x));
         const clampedY = Math.max(28, Math.min(this.worldHeight - 28, lane.y));
+        const highDanger = lane.isBoss || lane.type === "heavy" || lane.type === "armored";
 
         ctx.strokeStyle = lane.isBoss
-          ? `rgba(255, 59, 78, ${(pulse * 0.75).toFixed(2)})`
-          : `rgba(255, 140, 56, ${(pulse * 0.45).toFixed(2)})`;
-        ctx.lineWidth = lane.isBoss ? 2.8 : 1.5;
+          ? `rgba(255, 59, 78, ${(pulse * 0.85).toFixed(2)})`
+          : highDanger
+            ? `rgba(255, 86, 48, ${(pulse * 0.65).toFixed(2)})`
+            : `rgba(255, 140, 56, ${(pulse * 0.45).toFixed(2)})`;
+        ctx.lineWidth = lane.isBoss ? 3.2 : highDanger ? 2.2 : 1.5;
         ctx.setLineDash([8, 10]);
         ctx.beginPath();
         ctx.moveTo(clampedX, clampedY);
         ctx.lineTo(lane.targetX, lane.targetY);
         ctx.stroke();
         ctx.setLineDash([]);
+
+        if (highDanger) {
+          ctx.strokeStyle = lane.isBoss ? "rgba(255, 59, 78, 0.75)" : "rgba(255, 100, 50, 0.6)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(clampedX, clampedY, 13 + pulse * 6, 0, Math.PI * 2);
+          ctx.stroke();
+        }
 
         // Edge warning chevron
         const ang = Math.atan2(lane.targetY - clampedY, lane.targetX - clampedX);
