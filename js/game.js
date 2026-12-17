@@ -38,6 +38,7 @@
       this.stars = this.createStarfield(160);
       this.nebulaAngle = 0;
       this.station = new window.ME.SpaceStation(LOGICAL_WIDTH * 0.5, LOGICAL_HEIGHT * 0.5);
+      this.meteorManager = new window.ME.MeteorManager(LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
       this.handleResize = this.resize.bind(this);
       this.loop = this.tick.bind(this);
@@ -146,6 +147,9 @@
       this.elapsedTime += dt;
       this.nebulaAngle += dt * 0.04;
       if (this.station) this.station.update(dt);
+      if (this.scene === SCENE.WAVE && this.meteorManager) {
+        this.meteorManager.update(dt, this.gravityField || null);
+      }
 
       for (const star of this.stars) {
         star.x -= star.speed * dt;
@@ -178,7 +182,11 @@
 
       if (this.scene !== SCENE.MENU) {
         this.renderConstructionGrid(ctx);
+        if (this.scene === SCENE.BUILD && this.meteorManager) {
+          this.meteorManager.renderPreviewWarnings(ctx, this.elapsedTime);
+        }
         if (this.station) this.station.render(ctx);
+        if (this.meteorManager) this.meteorManager.render(ctx, this.elapsedTime);
       }
 
       ctx.restore();
