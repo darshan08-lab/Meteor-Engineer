@@ -42,6 +42,7 @@
       this.barrierManager = new window.ME.BarrierManager();
       this.physics = new window.ME.PhysicsSystem();
       this.player = new window.ME.PlayerController(this);
+      this.storage = window.ME.StorageManager ? new window.ME.StorageManager() : null;
       this.currentLevel = null;
       this.currentWaveIndex = 0;
       this.currentWaveNumber = 1;
@@ -330,6 +331,9 @@
             this.ui.showDefeat(this.score, this.station.getHealthPercent(), "Station hull fell below required threshold.");
           }
           return;
+        }
+        if (this.storage && this.currentLevel) {
+          this.storage.recordLevelResult(this.currentLevel.id, this.score, stars);
         }
         this.setScene(SCENE.VICTORY);
         if (this.ui && this.ui.showVictory) {

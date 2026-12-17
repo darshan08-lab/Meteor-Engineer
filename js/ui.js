@@ -24,6 +24,9 @@
 
     attachEngine(engine) {
       this.engine = engine;
+      this.syncSettingsUI();
+      this.renderLevelCards();
+      this.refreshMenuSummary();
     }
 
     showScreen(name) {
@@ -33,6 +36,13 @@
         el.hidden = !active;
         el.classList.toggle("active", active);
       });
+      if (name === "levels") {
+        this.renderLevelCards();
+      } else if (name === "menu") {
+        this.refreshMenuSummary();
+      } else if (name === "settings") {
+        this.syncSettingsUI();
+      }
     }
 
     onSceneChange(scene) {
@@ -75,7 +85,8 @@
 
       bind("btn-play", () => {
         if (this.engine && typeof this.engine.startCampaignLevel === "function" && window.ME.LEVELS) {
-          this.engine.startCampaignLevel(1);
+          const targetId = this.engine.storage ? this.engine.storage.data.unlockedLevel : 1;
+          this.engine.startCampaignLevel(targetId);
         } else {
           this.showScreen("levels");
         }
@@ -92,8 +103,144 @@
 
       bind("btn-sound-toggle", () => {
         this.soundEnabled = !this.soundEnabled;
-        const btn = document.getElementById("btn-sound-toggle");
-        if (btn) btn.textContent = `SOUND: ${this.soundEnabled ? "ON" : "OFF"}`;
+        if (this.engine && this.engine.storage) {
+          this.engine.storage.updateSettings({ sfx: this.soundEnabled, music: this.soundEnabled });
+        }
+        this.syncSettingsUI();
+      });
+
+      const sfxEl = document.getElementById("setting-sfx");
+      if (sfxEl) {
+        sfxEl.addEventListener("change", () => {
+          if (this.engine && this.engine.storage) {
+            this.engine.storage.updateSettings({ sfx: sfxEl.checked });
+          }
+          this.syncSettingsUI();
+        });
+      }
+
+      const musicEl = document.getElementById("setting-music");
+      if (musicEl) {
+        musicEl.addEventListener("change", () => {
+          if (this.engine && this.engine.storage) {
+            this.engine.storage.updateSettings({ music: musicEl.checked });
+          }
+          this.syncSettingsUI();
+        });
+      }
+
+      const volEl = document.getElementById("setting-volume");
+      if (volEl) {
+        volEl.addEventListener("input", () => {
+          if (this.engine && this.engine.storage) {
+            this.engine.storage.updateSettings({ volume: Number(volEl.value) });
+          }
+        });
+      }
+
+      const shakeEl = document.getElementById("setting-shake");
+      if (shakeEl) {
+        shakeEl.addEventListener("change", () => {
+          if (this.engine && this.engine.storage) {
+            this.engine.storage.updateSettings({ screenShake: shakeEl.checked });
+          }
+        });
+      }
+
+      bind("btn-reset-progress", () => {
+        const confirmed = typeof window.confirm === "function"
+          ? window.confirm("Reset all unlocked levels, scores, and stars? This cannot be undone.")
+          : true;
+        if (confirmed && this.engine && this.engine.storage) {
+          this.engine.storage.resetProgress();
+          this.renderLevelCards();
+          this.refreshMenuSummary();
+        }
+      });
+    }
+
+    syncSettingsUI() {
+      const settings = this.engine && this.engine.storage
+        ? this.engine.storage.data.settings
+        : { sfx: this.soundEnabled, music: true, volume: 70, screenShake: true };
+      this.soundEnabled = Boolean(settings.sfx || settings.music);
+
+      const sfxEl = document.getElementById("setting-sfx");
+      const musicEl = document.getElementById("setting-music");
+      const volEl = document.getElementById("setting-volume");
+      const shakeEl = document.getElementById("setting-shake");
+      const toggleBtn = document.getElementById("btn-sound-toggle");
+
+      if (sfxEl) sfxEl.checked = Boolean(settings.sfx);
+      if (musicEl) musicEl.checked = Boolean(settings.music);
+      if (volEl) volEl.value = String(settings.volume);
+      if (shakeEl) shakeEl.checked = Boolean(settings.screenShake);
+      if (toggleBtn) toggleBtn.textContent = `SOUND: ${this.soundEnabled ? "ON" : "OFF"}`;
+    }
+
+    refreshMenuSummary() {
+      const el = document.getElementById("menu-campaign-summary");
+      if (!el) return;
+      if (this.engine && this.engine.storage) {
+        const stars = this.engine.storage.getTotalStars();
+        const total = this.engine.storage.data.totalScore;
+        el.textContent = `CAMPAIGN SCORE: ${total} • STARS: ${stars} / 18 ★`;
+      }
+    }
+
+    renderLevelCards() {
+      const grid = document.getElementById("level-grid");
+      if (!grid || !window.ME.LEVELS) return;
+      const storage = this.engine ? this.engine.storage : null;
+      grid.innerHTML = "";
+
+      window.ME.LEVELS.forEach((level) => {
+        const unlocked = storage ? storage.isLevelUnlocked(level.id) : level.id === 1;
+        const progress = storage ? storage.getLevelProgress(level.id) : { completed: false, bestScore: 0, stars: 0 };
+
+        const card = document.createElement("article");
+        card.className = `level-card${unlocked ? "" : " locked"}`;
+        const statusClass = progress.completed
+          ? "level-status-done"
+          : unlocked
+            ? "level-status-open"
+            : "level-status-locked";
+        const statusText = progress.completed ? "COMPLETED" : unlocked ? "UNLOCKED" : "LOCKED";
+        const starStr = `${"★".repeat(progress.stars)}${"☆".repeat(3 - progress.stars)}`;
+
+        card.innerHTML = `
+          <div>
+            <div class="level-card-top">
+              <span class="level-num">LEVEL 0${level.id}</span>
+              <span class="level-diff">${level.difficulty}</span>
+            </div>
+            <h3>${level.name}</h3>
+            <p>${level.description}</p>
+          </div>
+          <div>
+            <div class="level-meta">
+              <span class="level-stars">${starStr}</span>
+              <span class="level-status-badge ${statusClass}">${statusText}</span>
+            </div>
+            <div class="level-meta">
+              <span>Best Score</span>
+              <strong>${progress.bestScore}</strong>
+            </div>
+            <button class="btn ${unlocked ? "btn-primary" : "btn-ghost"} btn-sm" type="button" style="width:100%;margin-top:0.65rem;" ${unlocked ? "" : "disabled"}>
+              ${unlocked ? (progress.completed ? "REPLAY MISSION" : "DEPLOY") : "LOCKED"}
+            </button>
+          </div>
+        `;
+
+        const btn = card.querySelector("button");
+        if (btn && unlocked) {
+          btn.addEventListener("click", () => {
+            if (this.engine && this.engine.startCampaignLevel) {
+              this.engine.startCampaignLevel(level.id);
+            }
+          });
+        }
+        grid.appendChild(card);
       });
     }
 

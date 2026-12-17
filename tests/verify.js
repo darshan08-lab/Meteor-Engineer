@@ -7,6 +7,7 @@ global.window = {
   addEventListener: () => {}
 };
 
+require("../js/storage.js");
 require("../js/station.js");
 require("../js/meteor.js");
 require("../js/barrier.js");
@@ -15,7 +16,7 @@ require("../js/player.js");
 require("../js/levels.js");
 require("../js/game.js");
 
-const { SpaceStation, MeteorManager, Meteor, BarrierManager, PhysicsSystem, GameEngine, SCENE } = global.window.ME;
+const { StorageManager, SpaceStation, MeteorManager, Meteor, BarrierManager, PhysicsSystem, GameEngine, SCENE } = global.window.ME;
 
 // Test SpaceStation initialization and damage tracking
 const station = new SpaceStation(640, 360, ["core", "comms", "reactor"], 100, ["core", "comms"]);
@@ -206,4 +207,32 @@ bossPhysics.resolveCollisions([boss], bossTrap, engine.station, {});
 assert.ok(boss.hp < boss.maxHp);
 assert.ok(boss.deflectedCount >= 1 || boss.vy < 0);
 
-console.log("All Phase 15 Level 6 and Boss tests passed.");
+// Test StorageManager progression, corruption resilience, replay best-score preservation, and reset
+const memMap = new Map();
+const mockStorage = {
+  getItem: (k) => (memMap.has(k) ? memMap.get(k) : null),
+  setItem: (k, v) => memMap.set(k, String(v))
+};
+mockStorage.setItem("meteor_engineer_save_v1", "{corrupt_json");
+const smCorrupt = new StorageManager(mockStorage);
+assert.strictEqual(smCorrupt.data.unlockedLevel, 1);
+
+smCorrupt.recordLevelResult(1, 1200, 2);
+assert.strictEqual(smCorrupt.isLevelUnlocked(2), true);
+assert.strictEqual(smCorrupt.isLevelUnlocked(3), false);
+
+// Replaying Level 1 with lower score keeps higher bestScore & stars and does not skip unlock
+smCorrupt.recordLevelResult(1, 800, 1);
+assert.strictEqual(smCorrupt.getLevelProgress(1).bestScore, 1200);
+assert.strictEqual(smCorrupt.getLevelProgress(1).stars, 2);
+assert.strictEqual(smCorrupt.data.unlockedLevel, 2);
+
+const smReloaded = new StorageManager(mockStorage);
+assert.strictEqual(smReloaded.data.unlockedLevel, 2);
+assert.strictEqual(smReloaded.data.totalScore, 1200);
+
+smReloaded.resetProgress();
+assert.strictEqual(smReloaded.data.unlockedLevel, 1);
+assert.strictEqual(smReloaded.data.totalScore, 0);
+
+console.log("All Phase 16 progression and persistent save tests passed.");
