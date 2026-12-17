@@ -8,6 +8,8 @@ global.window = {
 };
 
 require("../js/storage.js");
+require("../js/audio.js");
+require("../js/particles.js");
 require("../js/station.js");
 require("../js/meteor.js");
 require("../js/barrier.js");
@@ -16,7 +18,7 @@ require("../js/player.js");
 require("../js/levels.js");
 require("../js/game.js");
 
-const { StorageManager, SpaceStation, MeteorManager, Meteor, BarrierManager, PhysicsSystem, GameEngine, SCENE } = global.window.ME;
+const { StorageManager, AudioManager, ParticleSystem, SpaceStation, MeteorManager, Meteor, BarrierManager, PhysicsSystem, GameEngine, SCENE } = global.window.ME;
 
 // Test SpaceStation initialization and damage tracking
 const station = new SpaceStation(640, 360, ["core", "comms", "reactor"], 100, ["core", "comms"]);
@@ -235,4 +237,21 @@ smReloaded.resetProgress();
 assert.strictEqual(smReloaded.data.unlockedLevel, 1);
 assert.strictEqual(smReloaded.data.totalScore, 0);
 
-console.log("All Phase 16 progression and persistent save tests passed.");
+// Test AudioManager graceful fallback and ParticleSystem lifecycle
+const audio = new AudioManager(smReloaded);
+audio.unlock();
+audio.playPlace();
+audio.playImpact();
+audio.playVictory();
+
+const ps = new ParticleSystem();
+ps.emitBurst(640, 360, "#38f2ff", 10);
+ps.emitRing(640, 360, 40, "#38f2ff");
+ps.emitText(640, 360, "+100", "#ffd15c");
+assert.strictEqual(ps.particles.length, 10);
+ps.update(0.2);
+assert.ok(ps.rings[0].radius > 6);
+ps.update(1.0);
+assert.strictEqual(ps.particles.length, 0);
+
+console.log("All Phase 17 audio and particle VFX tests passed.");

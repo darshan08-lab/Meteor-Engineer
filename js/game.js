@@ -43,6 +43,10 @@
       this.physics = new window.ME.PhysicsSystem();
       this.player = new window.ME.PlayerController(this);
       this.storage = window.ME.StorageManager ? new window.ME.StorageManager() : null;
+      this.audio = window.ME.AudioManager ? new window.ME.AudioManager(this.storage) : null;
+      this.particles = window.ME.ParticleSystem ? new window.ME.ParticleSystem() : null;
+      this.shakeTime = 0;
+      this.shakeIntensity = 0;
       this.currentLevel = null;
       this.currentWaveIndex = 0;
       this.currentWaveNumber = 1;
@@ -158,6 +162,11 @@
         this.barrierManager.clear();
         this.barrierManager.setZoneConfig(level.zoneConfig || {});
       }
+      if (this.particles) {
+        this.particles.clear();
+      }
+      this.shakeTime = 0;
+      this.shakeIntensity = 0;
 
       if (this.player) {
         this.player.resetForLevel(level.startingMaterials, level.unlockedBarriers);
@@ -182,6 +191,13 @@
       return this.scene === SCENE.BUILD || this.scene === SCENE.REPAIR;
     }
 
+    triggerShake(intensity = 6, duration = 0.25) {
+      const enabled = this.storage ? this.storage.data.settings.screenShake : true;
+      if (!enabled) return;
+      this.shakeIntensity = Math.max(this.shakeIntensity, intensity);
+      this.shakeTime = Math.max(this.shakeTime, duration);
+    }
+
     tryPlaceBarrier(x, y, angle, typeId) {
       if (!this.barrierManager || !this.player) return false;
       const result = this.barrierManager.placeBarrier(
@@ -195,6 +211,8 @@
       );
       if (result.placed) {
         this.player.materials -= result.cost;
+        if (this.audio) this.audio.playPlace();
+        if (this.particles) this.particles.emitRing(x, y, 36, "#38f2ff");
         if (this.ui && this.ui.refreshHud) this.ui.refreshHud();
         return true;
       }
@@ -207,6 +225,7 @@
       if (!target || target.placedInWave !== this.currentWaveNumber) return false;
       if (this.barrierManager.removeBarrier(target)) {
         this.player.materials += target.cost;
+        if (this.audio) this.audio.playClick();
         if (this.ui && this.ui.refreshHud) this.ui.refreshHud();
         return true;
       }
@@ -223,6 +242,11 @@
         if (this.repairsRemaining === 0) {
           this.player.repairMode = false;
         }
+        if (this.audio) this.audio.playRepair();
+        if (this.particles && target) {
+          this.particles.emitBurst(target.x, target.y, "#38ef7d", 12, 0.7);
+          this.particles.emitText(target.x, target.y - 12, "REPAIRED", "#38ef7d");
+        }
         if (this.ui && this.ui.refreshHud) this.ui.refreshHud();
         return true;
       }
@@ -231,6 +255,7 @@
 
     onWaveCompleted() {
       this.score += 200;
+      if (this.audio) this.audio.playWaveClear();
       const waves = this.currentLevel ? this.currentLevel.waves : [];
       if (this.currentWaveIndex + 1 >= waves.length) {
         this.finishMission(true);
@@ -254,6 +279,7 @@
 
     startNextWave() {
       if (this.scene === SCENE.BUILD || this.scene === SCENE.REPAIR) {
+        if (this.audio) this.audio.playWaveStart();
         this.setScene(SCENE.WAVE);
       }
     }
@@ -291,24 +317,59 @@
     }
 
     handleMeteorDestroyed(meteor) {
-      this.score += meteor ? meteor.scoreValue : 50;
+      const pts = meteor ? meteor.scoreValue : 50;
+      this.score += pts;
+      if (this.audio) this.audio.playImpact();
+      if (this.particles && meteor) {
+        this.particles.emitBurst(meteor.x, meteor.y, meteor.preset.colorOuter, meteor.isBoss ? 36 : 16, meteor.isBoss ? 1.5 : 1);
+        this.particles.emitRing(meteor.x, meteor.y, meteor.radius * 2.4, meteor.preset.colorCore);
+        this.particles.emitText(meteor.x, meteor.y - 10, `+${pts}`, "#ffd15c");
+      }
+      if (meteor && (meteor.type === "heavy" || meteor.isBoss)) {
+        this.triggerShake(meteor.isBoss ? 12 : 6, 0.28);
+      }
       if (this.ui && this.ui.refreshHud) this.ui.refreshHud();
     }
 
     handleMeteorDeflected(meteor) {
-      this.score += meteor ? Math.round(meteor.scoreValue * 0.65) : 45;
+      const pts = meteor ? Math.round(meteor.scoreValue * 0.65) : 45;
+      this.score += pts;
+      if (this.audio) this.audio.playDeflect();
+      if (this.particles && meteor) {
+        this.particles.emitBurst(meteor.x, meteor.y, "#ffe169", 10, 0.85);
+        this.particles.emitRing(meteor.x, meteor.y, 34, "#ffe169");
+        this.particles.emitText(meteor.x, meteor.y - 10, `DEFLECT +${pts}`, "#ffe169");
+      }
       if (this.ui && this.ui.refreshHud) this.ui.refreshHud();
     }
 
-    handleMeteorBlocked() {
+    handleMeteorBlocked(meteor) {
       this.score += 15;
+      if (this.audio) this.audio.playImpact();
+      if (this.particles && meteor) {
+        this.particles.emitBurst(meteor.x, meteor.y, "#38f2ff", 8, 0.7);
+      }
       if (this.ui && this.ui.refreshHud) this.ui.refreshHud();
     }
 
-    handleBarrierDestroyed() {}
+    handleBarrierDestroyed(barrier) {
+      if (this.audio) this.audio.playBarrierBreak();
+      if (this.particles && barrier) {
+        this.particles.emitBurst(barrier.x, barrier.y, barrier.preset.color, 18, 1.1);
+        this.particles.emitRing(barrier.x, barrier.y, 44, "#ff5b6e");
+      }
+      this.triggerShake(5, 0.2);
+    }
 
     handleStationHit(meteor, hitMod, dmg) {
       this.damageTakenTotal += dmg;
+      if (this.audio) this.audio.playStationHit();
+      if (this.particles && meteor) {
+        this.particles.emitBurst(meteor.x, meteor.y, "#ff3b4e", 22, 1.2);
+        this.particles.emitRing(meteor.x, meteor.y, 52, "#ff3b4e");
+        this.particles.emitText(meteor.x, meteor.y - 12, `-${Math.round(dmg)} HULL`, "#ff5b6e");
+      }
+      this.triggerShake(9, 0.32);
       if (this.ui && this.ui.refreshHud) this.ui.refreshHud();
       if (!this.station.isOperational()) {
         this.finishMission(false, "Critical station structure destroyed.");
@@ -326,12 +387,14 @@
           this.player.maxMaterials
         );
         if (stars <= 0) {
+          if (this.audio) this.audio.playDefeat();
           this.setScene(SCENE.DEFEAT);
           if (this.ui && this.ui.showDefeat) {
             this.ui.showDefeat(this.score, this.station.getHealthPercent(), "Station hull fell below required threshold.");
           }
           return;
         }
+        if (this.audio) this.audio.playVictory();
         if (this.storage && this.currentLevel) {
           this.storage.recordLevelResult(this.currentLevel.id, this.score, stars);
         }
@@ -340,6 +403,7 @@
           this.ui.showVictory(this.currentLevel, this.score, stars, this.station.getHealthPercent());
         }
       } else {
+        if (this.audio) this.audio.playDefeat();
         this.setScene(SCENE.DEFEAT);
         if (this.ui && this.ui.showDefeat) {
           this.ui.showDefeat(this.score, this.station ? this.station.getHealthPercent() : 0, reason || "Station hull integrity failed.");
@@ -381,6 +445,11 @@
       }
       if (this.station) this.station.update(dt);
       if (this.barrierManager) this.barrierManager.update(dt);
+      if (this.particles) this.particles.update(dt);
+      if (this.shakeTime > 0) {
+        this.shakeTime = Math.max(0, this.shakeTime - dt);
+        if (this.shakeTime === 0) this.shakeIntensity = 0;
+      }
       if (this.scene === SCENE.WAVE && this.meteorManager) {
         if (this.gravityField && this.gravityField.pulsing) {
           this.gravityField.active = Math.sin(this.elapsedTime * 1.4) > -0.35;
@@ -445,6 +514,11 @@
 
       ctx.translate(this.offsetX, this.offsetY);
       ctx.scale(this.scale, this.scale);
+      if (this.shakeTime > 0 && this.shakeIntensity > 0) {
+        const sx = (Math.random() - 0.5) * 2 * this.shakeIntensity;
+        const sy = (Math.random() - 0.5) * 2 * this.shakeIntensity;
+        ctx.translate(sx, sy);
+      }
 
       // Clip to logical game frame
       ctx.beginPath();
@@ -481,6 +555,7 @@
           }
         }
         if (this.meteorManager) this.meteorManager.render(ctx, this.elapsedTime);
+        if (this.particles) this.particles.render(ctx);
       }
 
       ctx.restore();

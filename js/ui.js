@@ -78,9 +78,21 @@
     }
 
     bindMenuNavigation() {
+      const unlockAudio = () => {
+        if (this.engine && this.engine.audio) {
+          this.engine.audio.unlock();
+        }
+      };
+
       const bind = (id, fn) => {
         const el = document.getElementById(id);
-        if (el) el.addEventListener("click", fn);
+        if (el) {
+          el.addEventListener("click", () => {
+            unlockAudio();
+            if (this.engine && this.engine.audio) this.engine.audio.playClick();
+            fn();
+          });
+        }
       };
 
       bind("btn-play", () => {
@@ -104,7 +116,8 @@
       bind("btn-sound-toggle", () => {
         this.soundEnabled = !this.soundEnabled;
         if (this.engine && this.engine.storage) {
-          this.engine.storage.updateSettings({ sfx: this.soundEnabled, music: this.soundEnabled });
+          const updated = this.engine.storage.updateSettings({ sfx: this.soundEnabled, music: this.soundEnabled });
+          if (this.engine.audio) this.engine.audio.applySettings(updated);
         }
         this.syncSettingsUI();
       });
@@ -113,7 +126,8 @@
       if (sfxEl) {
         sfxEl.addEventListener("change", () => {
           if (this.engine && this.engine.storage) {
-            this.engine.storage.updateSettings({ sfx: sfxEl.checked });
+            const updated = this.engine.storage.updateSettings({ sfx: sfxEl.checked });
+            if (this.engine.audio) this.engine.audio.applySettings(updated);
           }
           this.syncSettingsUI();
         });
@@ -123,7 +137,8 @@
       if (musicEl) {
         musicEl.addEventListener("change", () => {
           if (this.engine && this.engine.storage) {
-            this.engine.storage.updateSettings({ music: musicEl.checked });
+            const updated = this.engine.storage.updateSettings({ music: musicEl.checked });
+            if (this.engine.audio) this.engine.audio.applySettings(updated);
           }
           this.syncSettingsUI();
         });
@@ -133,7 +148,8 @@
       if (volEl) {
         volEl.addEventListener("input", () => {
           if (this.engine && this.engine.storage) {
-            this.engine.storage.updateSettings({ volume: Number(volEl.value) });
+            const updated = this.engine.storage.updateSettings({ volume: Number(volEl.value) });
+            if (this.engine.audio) this.engine.audio.applySettings(updated);
           }
         });
       }
