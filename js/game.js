@@ -129,6 +129,52 @@
       }
     }
 
+    startCampaignLevel(levelId) {
+      const level = window.ME.getLevelById ? window.ME.getLevelById(levelId) : null;
+      if (!level) return false;
+
+      this.currentLevel = level;
+      this.currentWaveIndex = 0;
+      this.currentWaveNumber = 1;
+      this.score = 0;
+      this.missionTime = 0;
+      this.damageTakenTotal = 0;
+      this.maxRepairsPerInterval = typeof level.repairsPerWave === "number" ? level.repairsPerWave : 2;
+      this.repairsRemaining = this.maxRepairsPerInterval;
+      this.gravityField = level.gravityField ? { ...level.gravityField } : null;
+
+      if (this.station) {
+        this.station.configureModules(
+          level.modules || ["core"],
+          level.stationMaxHealth || 100,
+          level.requiredModules || ["core"]
+        );
+      }
+
+      if (this.barrierManager) {
+        this.barrierManager.clear();
+        this.barrierManager.setZoneConfig(level.zoneConfig || {});
+      }
+
+      if (this.player) {
+        this.player.resetForLevel(level.startingMaterials, level.unlockedBarriers);
+      }
+
+      if (this.meteorManager && level.waves && level.waves[0]) {
+        this.meteorManager.prepareWave(level.waves[0], this.station);
+      }
+
+      this.setScene(SCENE.BUILD);
+      return true;
+    }
+
+    restartCurrentLevel() {
+      if (this.currentLevel) {
+        return this.startCampaignLevel(this.currentLevel.id);
+      }
+      return false;
+    }
+
     isConstructionAllowed() {
       return this.scene === SCENE.BUILD || this.scene === SCENE.REPAIR;
     }

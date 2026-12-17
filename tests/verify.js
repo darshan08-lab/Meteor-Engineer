@@ -12,9 +12,10 @@ require("../js/meteor.js");
 require("../js/barrier.js");
 require("../js/physics.js");
 require("../js/player.js");
+require("../js/levels.js");
 require("../js/game.js");
 
-const { SpaceStation, MeteorManager, Meteor, BarrierManager, PhysicsSystem, GameEngine } = global.window.ME;
+const { SpaceStation, MeteorManager, Meteor, BarrierManager, PhysicsSystem, GameEngine, SCENE } = global.window.ME;
 
 // Test SpaceStation initialization and damage tracking
 const station = new SpaceStation(640, 360, ["core", "comms", "reactor"], 100, ["core", "comms"]);
@@ -124,4 +125,20 @@ assert.strictEqual(engine.evaluateStars(mockLevel, engine.station, 10, 100), 1);
 engine.station.health = 40;
 assert.strictEqual(engine.evaluateStars(mockLevel, engine.station, 10, 100), 0);
 
-console.log("All Phase 09 scoring and star rating tests passed.");
+// Test Level 1 initialization and wave simulation
+assert.strictEqual(engine.startCampaignLevel(1), true);
+assert.strictEqual(engine.scene, SCENE.BUILD);
+assert.strictEqual(engine.player.materials, 160);
+assert.strictEqual(engine.currentLevel.waves.length, 2);
+
+// Place barriers and run Wave 1 to completion
+engine.tryPlaceBarrier(640, 220, 0, "basic");
+engine.startNextWave();
+assert.strictEqual(engine.scene, SCENE.WAVE);
+for (let i = 0; i < 600 && engine.scene === SCENE.WAVE; i += 1) {
+  engine.update(0.03);
+}
+assert.strictEqual(engine.scene, SCENE.BUILD);
+assert.strictEqual(engine.currentWaveNumber, 2);
+
+console.log("All Phase 10 Level 1 tests passed.");
