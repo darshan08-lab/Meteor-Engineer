@@ -39,6 +39,9 @@
       this.nebulaAngle = 0;
       this.station = new window.ME.SpaceStation(LOGICAL_WIDTH * 0.5, LOGICAL_HEIGHT * 0.5);
       this.meteorManager = new window.ME.MeteorManager(LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      this.barrierManager = new window.ME.BarrierManager();
+      this.player = new window.ME.PlayerController(this);
+      this.currentWaveNumber = 1;
 
       this.handleResize = this.resize.bind(this);
       this.loop = this.tick.bind(this);
@@ -117,6 +120,51 @@
       }
     }
 
+    isConstructionAllowed() {
+      return this.scene === SCENE.BUILD || this.scene === SCENE.REPAIR;
+    }
+
+    tryPlaceBarrier(x, y, angle, typeId) {
+      if (!this.barrierManager || !this.player) return false;
+      const result = this.barrierManager.placeBarrier(
+        x,
+        y,
+        angle,
+        typeId,
+        this.station,
+        this.player.materials,
+        this.currentWaveNumber
+      );
+      if (result.placed) {
+        this.player.materials -= result.cost;
+        if (this.ui && this.ui.refreshHud) this.ui.refreshHud();
+        return true;
+      }
+      return false;
+    }
+
+    tryRemoveBarrierAt(x, y) {
+      if (!this.barrierManager || !this.player || this.scene !== SCENE.BUILD) return false;
+      const target = this.barrierManager.findBarrierAt(x, y);
+      if (!target || target.placedInWave !== this.currentWaveNumber) return false;
+      if (this.barrierManager.removeBarrier(target)) {
+        this.player.materials += target.cost;
+        if (this.ui && this.ui.refreshHud) this.ui.refreshHud();
+        return true;
+      }
+      return false;
+    }
+
+    tryRepairAt() {
+      return false;
+    }
+
+    startNextWave() {
+      if (this.scene === SCENE.BUILD || this.scene === SCENE.REPAIR) {
+        this.setScene(SCENE.WAVE);
+      }
+    }
+
     start() {
       if (this.rafId !== null) return;
       this.lastTimestamp = performance.now();
@@ -147,6 +195,7 @@
       this.elapsedTime += dt;
       this.nebulaAngle += dt * 0.04;
       if (this.station) this.station.update(dt);
+      if (this.barrierManager) this.barrierManager.update(dt);
       if (this.scene === SCENE.WAVE && this.meteorManager) {
         this.meteorManager.update(dt, this.gravityField || null);
       }
@@ -182,10 +231,30 @@
 
       if (this.scene !== SCENE.MENU) {
         this.renderConstructionGrid(ctx);
+        if (this.barrierManager) {
+          this.barrierManager.renderZones(ctx, this.station);
+        }
         if (this.scene === SCENE.BUILD && this.meteorManager) {
           this.meteorManager.renderPreviewWarnings(ctx, this.elapsedTime);
         }
         if (this.station) this.station.render(ctx);
+        if (this.barrierManager) {
+          this.barrierManager.render(ctx);
+          if (this.isConstructionAllowed() && this.player && this.player.preview.active) {
+            const validation = this.barrierManager.validatePlacement(
+              this.player.preview.x,
+              this.player.preview.y,
+              this.player.preview.angle,
+              this.player.selectedType,
+              this.station,
+              this.player.materials
+            );
+            this.barrierManager.renderPreview(ctx, {
+              ...this.player.preview,
+              type: this.player.selectedType
+            }, validation);
+          }
+        }
         if (this.meteorManager) this.meteorManager.render(ctx, this.elapsedTime);
       }
 

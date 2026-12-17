@@ -9,8 +9,9 @@ global.window = {
 
 require("../js/station.js");
 require("../js/meteor.js");
+require("../js/barrier.js");
 
-const { SpaceStation, MeteorManager } = global.window.ME;
+const { SpaceStation, MeteorManager, BarrierManager } = global.window.ME;
 
 // Test SpaceStation initialization and damage tracking
 const station = new SpaceStation(640, 360, ["core", "comms", "reactor"], 100, ["core", "comms"]);
@@ -48,4 +49,17 @@ mm.update(0.5);
 assert.ok(mm.meteors[0].x < prevX);
 assert.strictEqual(mm.meteors.length, 2);
 
-console.log("All SpaceStation and MeteorManager tests passed.");
+// Test BarrierManager placement restrictions and material deduction
+const bm = new BarrierManager();
+const invalidInside = bm.placeBarrier(640, 360, 0, "basic", station, 100, 1);
+assert.strictEqual(invalidInside.placed, false);
+const validPlace = bm.placeBarrier(640, 180, 0, "basic", station, 100, 1);
+assert.strictEqual(validPlace.placed, true);
+assert.strictEqual(validPlace.cost, 20);
+assert.strictEqual(bm.barriers.length, 1);
+const found = bm.findBarrierAt(640, 180, 20);
+assert.strictEqual(found, validPlace.barrier);
+assert.strictEqual(bm.removeBarrier(found), true);
+assert.strictEqual(bm.barriers.length, 0);
+
+console.log("All SpaceStation, MeteorManager, and BarrierManager tests passed.");
