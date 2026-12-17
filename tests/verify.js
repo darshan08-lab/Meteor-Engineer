@@ -186,4 +186,24 @@ assert.strictEqual(engine.tryPlaceBarrier(rx, ry, 0, "repairable"), false);
 // Point outside restricted sector should succeed
 assert.strictEqual(engine.tryPlaceBarrier(640, 160, 0, "repairable"), true);
 
-console.log("All Phase 14 Level 5 tests passed.");
+// Test Level 6 Final Apocalypse, 3 critical sub-modules, armored meteors, and final boss
+assert.strictEqual(engine.startCampaignLevel(6), true);
+assert.strictEqual(engine.currentLevel.waves.length, 6);
+assert.strictEqual(engine.station.modules.length, 4);
+const critIds = engine.station.getCriticalModulesStatus().map((m) => m.id).sort();
+assert.deepStrictEqual(critIds, ["core", "lifesupport", "navigation", "reactor"]);
+const finalWave = engine.currentLevel.waves[5];
+assert.ok(finalWave.entries.some((e) => e.type === "boss"));
+
+// Verify reflective barrier deflects the Apocalypse Core boss and chips its HP
+const boss = new Meteor({ type: "boss", x: 640, y: 180, vx: 0, vy: 58 });
+const bossTrap = new BarrierManager();
+const trapPlace = bossTrap.placeBarrier(640, 220, 0.3, "reflective", engine.station, 100, 6);
+assert.strictEqual(trapPlace.placed, true);
+const bossPhysics = new PhysicsSystem();
+boss.y = 205;
+bossPhysics.resolveCollisions([boss], bossTrap, engine.station, {});
+assert.ok(boss.hp < boss.maxHp);
+assert.ok(boss.deflectedCount >= 1 || boss.vy < 0);
+
+console.log("All Phase 15 Level 6 and Boss tests passed.");

@@ -363,6 +363,116 @@
           ]
         }
       ]
+    },
+    {
+      id: 6,
+      name: "The Final Apocalypse",
+      difficulty: "Expert",
+      description: "Defend all three critical station systems against armored storms and the Apocalypse Core boss.",
+      story: "The largest meteor storm ever detected is approaching. The station's survival depends entirely on your engineering skills.",
+      environment: {
+        tint: "#210e24",
+        planetColor: "rgba(255, 59, 78, 0.45)",
+        solarFlare: true,
+        asteroidBelt: true
+      },
+      modules: ["core", "reactor", "navigation", "lifesupport"],
+      requiredModules: ["core", "reactor", "navigation", "lifesupport"],
+      stationMaxHealth: 145,
+      startingMaterials: 235,
+      unlockedBarriers: ["basic", "reinforced", "energy", "reflective", "repairable"],
+      repairsPerWave: 2,
+      zoneConfig: {
+        minBuildRadius: 122,
+        maxBuildRadius: 315,
+        restrictedSectors: [
+          { startAngle: 1.95, endAngle: 2.45 },
+          { startAngle: 4.85, endAngle: 5.3 }
+        ]
+      },
+      gravityField: {
+        x: 340,
+        y: 195,
+        strength: 480000,
+        active: true,
+        pulsing: true
+      },
+      solarInstabilityInterval: 5.5,
+      tutorialHint: "FINAL STAND: Armored Meteors resist Basic shields—use Reinforced [2] & Reflective [4]. Wave 6 brings the Apocalypse Core boss!",
+      objectives: [
+        "Protect Reactor, Navigation & Life Support",
+        "Defeat the final Armored Apocalypse Boss",
+        "Survive 6 waves at >= 30% health"
+      ],
+      starThresholds: {
+        minHealth: 30,
+        twoStarHealth: 58,
+        threeStarHealth: 78,
+        threeStarMaterialRatio: 0.08
+      },
+      waves: [
+        {
+          materialBonus: 50,
+          entries: [
+            { type: "armored", angle: Math.PI, delay: 0.4, targetModule: "reactor" },
+            { type: "small", angle: 0.25, delay: 1.4, targetModule: "lifesupport" },
+            { type: "burning", angle: Math.PI * 0.5, delay: 2.3, targetModule: "navigation" },
+            { type: "medium", angle: -Math.PI * 0.5, delay: 3.3 }
+          ]
+        },
+        {
+          materialBonus: 55,
+          entries: [
+            { type: "armored", angle: 0.35, delay: 0.3, targetModule: "lifesupport" },
+            { type: "cluster", angle: Math.PI * 0.9, delay: 1.3, targetModule: "reactor", midAirSplitRadius: 275 },
+            { type: "burning", angle: Math.PI * 0.45, delay: 2.4, targetModule: "navigation" },
+            { type: "medium", angle: -Math.PI * 0.3, delay: 3.3 },
+            { type: "small", angle: -Math.PI * 0.7, delay: 4.1, speedScale: 1.2 }
+          ]
+        },
+        {
+          materialBonus: 55,
+          entries: [
+            { type: "heavy", angle: Math.PI, delay: 0.3, targetModule: "reactor" },
+            { type: "armored", angle: Math.PI * 0.5, delay: 1.2, targetModule: "navigation" },
+            { type: "burning", angle: 0.1, delay: 2.2, targetModule: "lifesupport" },
+            { type: "cluster", angle: -Math.PI * 0.4, delay: 3.1, midAirSplitRadius: 280 },
+            { type: "medium", angle: -Math.PI * 0.85, delay: 4.0 }
+          ]
+        },
+        {
+          materialBonus: 60,
+          entries: [
+            { type: "armored", angle: -Math.PI * 0.9, delay: 0.3, targetModule: "reactor" },
+            { type: "heavy", angle: 0.25, delay: 1.1, targetModule: "lifesupport" },
+            { type: "burning", angle: Math.PI * 0.5, delay: 2.0, targetModule: "navigation" },
+            { type: "cluster", angle: -Math.PI * 0.2, delay: 2.9, midAirSplitRadius: 280 },
+            { type: "armored", angle: Math.PI * 0.8, delay: 3.9 },
+            { type: "small", angle: -Math.PI * 0.5, delay: 4.7, speedScale: 1.25 }
+          ]
+        },
+        {
+          materialBonus: 70,
+          entries: [
+            { type: "heavy", angle: Math.PI, delay: 0.3, targetModule: "reactor" },
+            { type: "armored", angle: 0.3, delay: 1.0, targetModule: "lifesupport" },
+            { type: "cluster", angle: Math.PI * 0.5, delay: 1.8, targetModule: "navigation", midAirSplitRadius: 275 },
+            { type: "burning", angle: -Math.PI * 0.25, delay: 2.7 },
+            { type: "armored", angle: -Math.PI * 0.75, delay: 3.6, targetModule: "reactor" },
+            { type: "burning", angle: Math.PI * 0.35, delay: 4.5, targetModule: "lifesupport" }
+          ]
+        },
+        {
+          materialBonus: 0,
+          entries: [
+            { type: "boss", angle: -Math.PI * 0.82, delay: 0.5, targetModule: "core" },
+            { type: "burning", angle: 0.3, delay: 2.0, targetModule: "lifesupport" },
+            { type: "armored", angle: Math.PI * 0.52, delay: 3.4, targetModule: "navigation" },
+            { type: "cluster", angle: -Math.PI * 0.15, delay: 4.8, midAirSplitRadius: 275 },
+            { type: "burning", angle: Math.PI, delay: 6.2, targetModule: "reactor" }
+          ]
+        }
+      ]
     }
   ];
 
