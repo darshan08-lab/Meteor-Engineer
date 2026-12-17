@@ -10,8 +10,9 @@ global.window = {
 require("../js/station.js");
 require("../js/meteor.js");
 require("../js/barrier.js");
+require("../js/physics.js");
 
-const { SpaceStation, MeteorManager, BarrierManager } = global.window.ME;
+const { SpaceStation, MeteorManager, Meteor, BarrierManager, PhysicsSystem } = global.window.ME;
 
 // Test SpaceStation initialization and damage tracking
 const station = new SpaceStation(640, 360, ["core", "comms", "reactor"], 100, ["core", "comms"]);
@@ -62,4 +63,28 @@ assert.strictEqual(found, validPlace.barrier);
 assert.strictEqual(bm.removeBarrier(found), true);
 assert.strictEqual(bm.barriers.length, 0);
 
-console.log("All SpaceStation, MeteorManager, and BarrierManager tests passed.");
+// Test PhysicsSystem collision & reflective deflection
+const physics = new PhysicsSystem();
+const reflPlace = bm.placeBarrier(640, 200, 0, "reflective", station, 100, 1);
+assert.strictEqual(reflPlace.placed, true);
+const incoming = new Meteor({ type: "small", x: 640, y: 189, vx: 0, vy: 150 });
+let deflected = false;
+physics.resolveCollisions([incoming], bm, station, {
+  onMeteorDeflected: () => { deflected = true; },
+  onMeteorDestroyed: () => { deflected = true; }
+});
+assert.strictEqual(deflected, true);
+assert.ok(reflPlace.barrier.durability < reflPlace.barrier.maxDurability);
+
+// Test basic barrier blocking small meteor
+const basicPlace = bm.placeBarrier(820, 360, Math.PI / 2, "basic", station, 100, 1);
+assert.strictEqual(basicPlace.placed, true);
+const smallMeteor = new Meteor({ type: "small", x: 830, y: 360, vx: -150, vy: 0 });
+let destroyed = false;
+physics.resolveCollisions([smallMeteor], bm, station, {
+  onMeteorDestroyed: () => { destroyed = true; }
+});
+assert.strictEqual(destroyed, true);
+assert.strictEqual(smallMeteor.dead, true);
+
+console.log("All Phase 07 physics and collision tests passed.");

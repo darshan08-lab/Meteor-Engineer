@@ -40,6 +40,7 @@
       this.station = new window.ME.SpaceStation(LOGICAL_WIDTH * 0.5, LOGICAL_HEIGHT * 0.5);
       this.meteorManager = new window.ME.MeteorManager(LOGICAL_WIDTH, LOGICAL_HEIGHT);
       this.barrierManager = new window.ME.BarrierManager();
+      this.physics = new window.ME.PhysicsSystem();
       this.player = new window.ME.PlayerController(this);
       this.currentWaveNumber = 1;
 
@@ -165,6 +166,12 @@
       }
     }
 
+    handleMeteorDestroyed() {}
+    handleMeteorDeflected() {}
+    handleMeteorBlocked() {}
+    handleBarrierDestroyed() {}
+    handleStationHit() {}
+
     start() {
       if (this.rafId !== null) return;
       this.lastTimestamp = performance.now();
@@ -198,6 +205,24 @@
       if (this.barrierManager) this.barrierManager.update(dt);
       if (this.scene === SCENE.WAVE && this.meteorManager) {
         this.meteorManager.update(dt, this.gravityField || null);
+        if (this.physics) {
+          const spawned = this.physics.resolveCollisions(
+            this.meteorManager.meteors,
+            this.barrierManager,
+            this.station,
+            {
+              onMeteorDestroyed: (m) => this.handleMeteorDestroyed(m),
+              onMeteorDeflected: (m) => this.handleMeteorDeflected(m),
+              onMeteorBlocked: (m) => this.handleMeteorBlocked(m),
+              onBarrierDestroyed: (b) => this.handleBarrierDestroyed(b),
+              onStationHit: (m, mod, dmg) => this.handleStationHit(m, mod, dmg)
+            }
+          );
+          if (spawned.length > 0) {
+            this.meteorManager.meteors.push(...spawned);
+          }
+          this.meteorManager.meteors = this.meteorManager.meteors.filter((m) => !m.dead);
+        }
       }
 
       for (const star of this.stars) {
