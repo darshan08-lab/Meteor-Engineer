@@ -51,6 +51,7 @@
       this.missionTime = 0;
       this.damageTakenTotal = 0;
       this.gravityField = null;
+      this.solarTimer = 0;
 
       this.handleResize = this.resize.bind(this);
       this.loop = this.tick.bind(this);
@@ -142,6 +143,7 @@
       this.maxRepairsPerInterval = typeof level.repairsPerWave === "number" ? level.repairsPerWave : 2;
       this.repairsRemaining = this.maxRepairsPerInterval;
       this.gravityField = level.gravityField ? { ...level.gravityField } : null;
+      this.solarTimer = 0;
 
       if (this.station) {
         this.station.configureModules(
@@ -376,6 +378,20 @@
       if (this.station) this.station.update(dt);
       if (this.barrierManager) this.barrierManager.update(dt);
       if (this.scene === SCENE.WAVE && this.meteorManager) {
+        if (this.gravityField && this.gravityField.pulsing) {
+          this.gravityField.active = Math.sin(this.elapsedTime * 1.4) > -0.35;
+        }
+        if (this.currentLevel && this.currentLevel.solarInstabilityInterval && this.barrierManager) {
+          this.solarTimer += dt;
+          if (this.solarTimer >= this.currentLevel.solarInstabilityInterval) {
+            this.solarTimer = 0;
+            for (const b of this.barrierManager.barriers) {
+              if (b.type !== "energy") {
+                b.unstableTimer = 2.0;
+              }
+            }
+          }
+        }
         this.meteorManager.update(dt, this.gravityField || null);
         if (this.physics) {
           const spawned = this.physics.resolveCollisions(
@@ -435,6 +451,7 @@
 
       if (this.scene !== SCENE.MENU) {
         this.renderConstructionGrid(ctx);
+        this.renderGravityAnomaly(ctx);
         if (this.barrierManager) {
           this.barrierManager.renderZones(ctx, this.station);
         }
@@ -519,6 +536,35 @@
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
         ctx.stroke();
       }
+      ctx.restore();
+    }
+
+    renderGravityAnomaly(ctx) {
+      if (!this.gravityField) return;
+      const gf = this.gravityField;
+      ctx.save();
+      const pulse = 0.75 + 0.25 * Math.sin(this.elapsedTime * 3.2);
+      const grad = ctx.createRadialGradient(gf.x, gf.y, 6, gf.x, gf.y, 68 * pulse);
+      grad.addColorStop(0, gf.active ? "rgba(255, 165, 65, 0.75)" : "rgba(255, 165, 65, 0.22)");
+      grad.addColorStop(0.55, gf.active ? "rgba(255, 78, 45, 0.3)" : "rgba(255, 78, 45, 0.08)");
+      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(gf.x, gf.y, 68 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = gf.active ? "rgba(255, 195, 95, 0.65)" : "rgba(255, 195, 95, 0.25)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 6]);
+      ctx.beginPath();
+      ctx.arc(gf.x, gf.y, 42, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.font = "700 10px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(255, 210, 140, 0.85)";
+      ctx.fillText(gf.active ? "SOLAR GRAVITY WELL" : "GRAVITY WELL (LOW)", gf.x, gf.y + 58);
       ctx.restore();
     }
   }

@@ -174,4 +174,16 @@ for (let i = 0; i < 160; i += 1) {
 }
 assert.ok(clusterTestMM.meteors.length >= 2, "Cluster meteor should split into multiple fragments");
 
-console.log("All Phase 13 Level 4 tests passed.");
+// Test Level 5 Solar Chaos: restricted sector, repairable barrier, and gravity field
+assert.strictEqual(engine.startCampaignLevel(5), true);
+assert.ok(engine.player.unlockedTypes.includes("repairable"));
+assert.strictEqual(engine.currentLevel.waves.length, 5);
+assert.ok(engine.gravityField && engine.gravityField.active);
+// Point inside restricted sector (angle ~0.45 rad from center (640, 360), dist 200)
+const rx = 640 + Math.cos(0.45) * 200;
+const ry = 360 + Math.sin(0.45) * 200;
+assert.strictEqual(engine.tryPlaceBarrier(rx, ry, 0, "repairable"), false);
+// Point outside restricted sector should succeed
+assert.strictEqual(engine.tryPlaceBarrier(640, 160, 0, "repairable"), true);
+
+console.log("All Phase 14 Level 5 tests passed.");

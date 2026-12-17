@@ -267,6 +267,102 @@
           ]
         }
       ]
+    },
+    {
+      id: 5,
+      name: "Solar Chaos",
+      difficulty: "Hard",
+      description: "Solar gravity anomalies curve meteor trajectories and destabilize shields in a scorched sector.",
+      story: "Solar disturbances are disrupting meteor trajectories and damaging the station's defensive systems.",
+      environment: {
+        tint: "#1b142c",
+        planetColor: "rgba(255, 110, 40, 0.45)",
+        solarFlare: true
+      },
+      modules: ["core", "reactor", "navigation"],
+      requiredModules: ["core", "reactor", "navigation"],
+      stationMaxHealth: 130,
+      startingMaterials: 220,
+      unlockedBarriers: ["basic", "reinforced", "energy", "reflective", "repairable"],
+      repairsPerWave: 2,
+      zoneConfig: {
+        minBuildRadius: 118,
+        maxBuildRadius: 315,
+        restrictedSectors: [{ startAngle: 0.15, endAngle: 0.75 }]
+      },
+      gravityField: {
+        x: 920,
+        y: 230,
+        strength: 540000,
+        active: true,
+        pulsing: true
+      },
+      solarInstabilityInterval: 4.5,
+      tutorialHint: "Solar Anomaly bends trajectories! Red sector is restricted. Repairable Barriers [5] keep repair costs low between 5 intense waves.",
+      objectives: [
+        "Protect Fusion Reactor & Navigation",
+        "Counter Burning Meteors & Solar Gravity",
+        "Survive 5 waves at >= 35% health"
+      ],
+      starThresholds: {
+        minHealth: 35,
+        twoStarHealth: 62,
+        threeStarHealth: 80,
+        threeStarMaterialRatio: 0.1
+      },
+      waves: [
+        {
+          materialBonus: 45,
+          entries: [
+            { type: "burning", angle: -Math.PI * 0.2, delay: 0.3, targetModule: "navigation" },
+            { type: "medium", angle: Math.PI, delay: 1.3, targetModule: "reactor" },
+            { type: "small", angle: Math.PI * 0.5, delay: 2.2, speedScale: 1.2 },
+            { type: "burning", angle: -Math.PI * 0.6, delay: 3.2 }
+          ]
+        },
+        {
+          materialBonus: 50,
+          entries: [
+            { type: "burning", angle: -Math.PI * 0.15, delay: 0.3 },
+            { type: "cluster", angle: Math.PI * 0.9, delay: 1.3, targetModule: "reactor", midAirSplitRadius: 270 },
+            { type: "burning", angle: Math.PI * 0.55, delay: 2.4, targetModule: "navigation" },
+            { type: "medium", angle: -Math.PI * 0.5, delay: 3.3 },
+            { type: "small", angle: Math.PI * 0.2, delay: 4.1, speedScale: 1.2 }
+          ]
+        },
+        {
+          materialBonus: 50,
+          entries: [
+            { type: "heavy", angle: Math.PI, delay: 0.3, targetModule: "reactor" },
+            { type: "burning", angle: -Math.PI * 0.3, delay: 1.2 },
+            { type: "burning", angle: Math.PI * 0.5, delay: 2.1, targetModule: "navigation" },
+            { type: "cluster", angle: -Math.PI * 0.8, delay: 3.1, midAirSplitRadius: 275 },
+            { type: "medium", angle: 0, delay: 4.0 }
+          ]
+        },
+        {
+          materialBonus: 55,
+          entries: [
+            { type: "burning", angle: -Math.PI * 0.1, delay: 0.3 },
+            { type: "heavy", angle: Math.PI * 0.9, delay: 1.1, targetModule: "reactor" },
+            { type: "burning", angle: Math.PI * 0.5, delay: 2.0, targetModule: "navigation" },
+            { type: "burning", angle: -Math.PI * 0.55, delay: 2.9 },
+            { type: "cluster", angle: Math.PI * 0.15, delay: 3.8, midAirSplitRadius: 275 },
+            { type: "small", angle: Math.PI * 0.75, delay: 4.6, speedScale: 1.25 }
+          ]
+        },
+        {
+          materialBonus: 0,
+          entries: [
+            { type: "heavy", angle: Math.PI, delay: 0.3, targetModule: "reactor" },
+            { type: "burning", angle: Math.PI * 0.5, delay: 1.0, targetModule: "navigation" },
+            { type: "cluster", angle: -Math.PI * 0.3, delay: 1.9, midAirSplitRadius: 280 },
+            { type: "burning", angle: -Math.PI * 0.8, delay: 2.8, targetModule: "reactor" },
+            { type: "burning", angle: 0, delay: 3.7 },
+            { type: "heavy", angle: Math.PI * 0.65, delay: 4.6, targetModule: "navigation" }
+          ]
+        }
+      ]
     }
   ];
 
