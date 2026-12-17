@@ -11,11 +11,135 @@
 <body>
   <div id="app" class="app-shell">
     <canvas id="game-canvas" width="1280" height="720" aria-label="Meteor Engineer Game Canvas"></canvas>
-    <div id="boot-banner" class="boot-banner">
-      <h1>METEOR ENGINEER</h1>
-      <p>Orbital Defense Canvas Initialized</p>
-    </div>
+
+    <!-- Main Menu Screen -->
+    <section id="screen-menu" class="ui-screen active" aria-label="Main Menu">
+      <div class="menu-panel glass-panel">
+        <div class="menu-badge">ORBITAL DEFENSE COMMAND</div>
+        <h1 class="game-logo">
+          <span class="logo-meteor">METEOR</span>
+          <span class="logo-engineer">ENGINEER</span>
+        </h1>
+        <p class="menu-tagline">Construct orbital shields. Deflect the storm. Save the station.</p>
+
+        <nav class="menu-actions" aria-label="Menu Navigation">
+          <button id="btn-play" class="btn btn-primary btn-lg" type="button">PLAY CAMPAIGN</button>
+          <button id="btn-levels" class="btn btn-secondary" type="button">LEVEL SELECTION</button>
+          <div class="menu-row">
+            <button id="btn-howto" class="btn btn-ghost" type="button">HOW TO PLAY</button>
+            <button id="btn-settings" class="btn btn-ghost" type="button">SETTINGS</button>
+          </div>
+          <div class="menu-row">
+            <button id="btn-sound-toggle" class="btn btn-ghost" type="button">SOUND: ON</button>
+            <button id="btn-credits" class="btn btn-ghost" type="button">CREDITS</button>
+          </div>
+        </nav>
+
+        <div class="menu-footer">
+          <span id="menu-campaign-summary">6-SECTOR SURVIVAL CAMPAIGN</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Level Selection Screen -->
+    <section id="screen-levels" class="ui-screen" aria-label="Level Selection" hidden>
+      <div class="modal-panel glass-panel wide-panel">
+        <header class="panel-header">
+          <div>
+            <span class="panel-kicker">SECTOR DEPLOYMENT</span>
+            <h2>SELECT MISSION</h2>
+          </div>
+          <button id="btn-levels-back" class="btn btn-ghost" type="button">BACK</button>
+        </header>
+        <div id="level-grid" class="level-grid"></div>
+      </div>
+    </section>
+
+    <!-- How To Play Modal -->
+    <section id="screen-howto" class="ui-screen" aria-label="How To Play" hidden>
+      <div class="modal-panel glass-panel">
+        <header class="panel-header">
+          <div>
+            <span class="panel-kicker">ENGINEER BRIEFING</span>
+            <h2>HOW TO PLAY</h2>
+          </div>
+          <button id="btn-howto-back" class="btn btn-ghost" type="button">CLOSE</button>
+        </header>
+        <div class="info-grid">
+          <div class="info-card">
+            <h3>1. Observe Trajectories</h3>
+            <p>Watch incoming meteor warning lanes and identify which station modules are exposed.</p>
+          </div>
+          <div class="info-card">
+            <h3>2. Build &amp; Rotate Barriers</h3>
+            <p>Select a barrier type (keys <strong>1–5</strong>), aim around the station, press <strong>R</strong> or scroll to rotate, and click to deploy.</p>
+          </div>
+          <div class="info-card">
+            <h3>3. Launch &amp; Repair</h3>
+            <p>Press <strong>Space</strong> to start the wave. Repair damaged barriers during build intervals and conserve materials for 3-star efficiency.</p>
+          </div>
+          <div class="info-card">
+            <h3>Desktop &amp; Touch Controls</h3>
+            <p><strong>Click / Tap:</strong> Place barrier &bull; <strong>Right-Click / Esc:</strong> Cancel &bull; <strong>P:</strong> Pause &bull; Touch buttons included on mobile.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings Modal -->
+    <section id="screen-settings" class="ui-screen" aria-label="Settings" hidden>
+      <div class="modal-panel glass-panel narrow-panel">
+        <header class="panel-header">
+          <div>
+            <span class="panel-kicker">SYSTEM PREFERENCES</span>
+            <h2>SETTINGS</h2>
+          </div>
+          <button id="btn-settings-back" class="btn btn-ghost" type="button">CLOSE</button>
+        </header>
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>Sound Effects</span>
+            <input id="setting-sfx" type="checkbox" checked />
+          </label>
+          <label class="setting-row">
+            <span>Background Space Audio</span>
+            <input id="setting-music" type="checkbox" checked />
+          </label>
+          <label class="setting-row">
+            <span>Master Volume</span>
+            <input id="setting-volume" type="range" min="0" max="100" value="70" />
+          </label>
+          <label class="setting-row">
+            <span>Screen Shake Effects</span>
+            <input id="setting-shake" type="checkbox" checked />
+          </label>
+        </div>
+        <div class="settings-danger">
+          <button id="btn-reset-progress" class="btn btn-danger" type="button">RESET CAMPAIGN PROGRESS</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Credits Modal -->
+    <section id="screen-credits" class="ui-screen" aria-label="Credits" hidden>
+      <div class="modal-panel glass-panel narrow-panel">
+        <header class="panel-header">
+          <div>
+            <span class="panel-kicker">PROJECT ARCHIVE</span>
+            <h2>CREDITS</h2>
+          </div>
+          <button id="btn-credits-back" class="btn btn-ghost" type="button">CLOSE</button>
+        </header>
+        <div class="credits-body">
+          <p><strong>METEOR ENGINEER</strong></p>
+          <p>A 2D Orbital Defense &amp; Survival Strategy Game built with HTML5 Canvas, CSS3, and Vanilla ES6+ JavaScript.</p>
+          <p>Procedural Web Audio synthesis, custom 2D vector rendering, and physics simulation with zero external dependencies.</p>
+        </div>
+      </div>
+    </section>
   </div>
+
+  <script defer src="js/ui.js"></script>
   <script defer src="js/main.js"></script>
 </body>
 </html>
