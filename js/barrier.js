@@ -295,6 +295,36 @@
       return true;
     }
 
+    getRepairCost(barrier) {
+      if (!barrier || !barrier.needsRepair()) return 0;
+      const missingRatio = (barrier.maxDurability - barrier.durability) / barrier.maxDurability;
+      const baseCost = Math.ceil(barrier.cost * 0.65 * missingRatio * (barrier.repairDiscount || 1));
+      return Math.max(5, baseCost);
+    }
+
+    repairBarrier(barrier, availableMaterials, repairsRemaining) {
+      if (!barrier) return { repaired: false, reason: "No barrier selected", cost: 0 };
+      if (repairsRemaining <= 0) {
+        return { repaired: false, reason: "Repair limit reached", cost: 0 };
+      }
+      if (!barrier.needsRepair()) {
+        return { repaired: false, reason: "Barrier already at full durability", cost: 0 };
+      }
+      const cost = this.getRepairCost(barrier);
+      if (availableMaterials < cost) {
+        return { repaired: false, reason: "Insufficient materials to repair", cost: 0 };
+      }
+      barrier.durability = barrier.maxDurability;
+      barrier.hitFlash = 0.2;
+      return { repaired: true, reason: "Repaired", cost };
+    }
+
+    getAverageDurabilityPercent() {
+      if (this.barriers.length === 0) return 100;
+      const sum = this.barriers.reduce((acc, b) => acc + (b.durability / b.maxDurability) * 100, 0);
+      return Math.round(sum / this.barriers.length);
+    }
+
     update(dt) {
       for (const b of this.barriers) {
         b.update(dt);
@@ -364,9 +394,18 @@
       ctx.restore();
     }
 
-    render(ctx) {
+    render(ctx, repairMode = false) {
       for (const b of this.barriers) {
-        b.render(ctx);
+        b.render(ctx, repairMode && b.needsRepair());
+        if (repairMode && b.needsRepair()) {
+          const cost = this.getRepairCost(b);
+          ctx.save();
+          ctx.font = "700 11px Segoe UI, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#38ef7d";
+          ctx.fillText(`REPAIR -${cost}`, b.x, b.y + 22);
+          ctx.restore();
+        }
       }
     }
   }

@@ -43,6 +43,8 @@
       this.physics = new window.ME.PhysicsSystem();
       this.player = new window.ME.PlayerController(this);
       this.currentWaveNumber = 1;
+      this.repairsRemaining = 2;
+      this.maxRepairsPerInterval = 2;
 
       this.handleResize = this.resize.bind(this);
       this.loop = this.tick.bind(this);
@@ -156,7 +158,19 @@
       return false;
     }
 
-    tryRepairAt() {
+    tryRepairAt(x, y) {
+      if (!this.barrierManager || !this.player || !this.isConstructionAllowed()) return false;
+      const target = this.barrierManager.findBarrierAt(x, y, 28);
+      const res = this.barrierManager.repairBarrier(target, this.player.materials, this.repairsRemaining);
+      if (res.repaired) {
+        this.player.materials -= res.cost;
+        this.repairsRemaining = Math.max(0, this.repairsRemaining - 1);
+        if (this.repairsRemaining === 0) {
+          this.player.repairMode = false;
+        }
+        if (this.ui && this.ui.refreshHud) this.ui.refreshHud();
+        return true;
+      }
       return false;
     }
 
@@ -264,7 +278,7 @@
         }
         if (this.station) this.station.render(ctx);
         if (this.barrierManager) {
-          this.barrierManager.render(ctx);
+          this.barrierManager.render(ctx, Boolean(this.player && this.player.repairMode));
           if (this.isConstructionAllowed() && this.player && this.player.preview.active) {
             const validation = this.barrierManager.validatePlacement(
               this.player.preview.x,

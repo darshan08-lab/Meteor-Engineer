@@ -87,4 +87,17 @@ physics.resolveCollisions([smallMeteor], bm, station, {
 assert.strictEqual(destroyed, true);
 assert.strictEqual(smallMeteor.dead, true);
 
-console.log("All Phase 07 physics and collision tests passed.");
+// Test repair mechanics and repair caps
+const dmgBarrier = basicPlace.barrier;
+dmgBarrier.durability = dmgBarrier.maxDurability * 0.5;
+const repairCost = bm.getRepairCost(dmgBarrier);
+assert.ok(repairCost >= 5);
+const repairFailCap = bm.repairBarrier(dmgBarrier, 100, 0);
+assert.strictEqual(repairFailCap.repaired, false);
+const repairFailMats = bm.repairBarrier(dmgBarrier, 1, 2);
+assert.strictEqual(repairFailMats.repaired, false);
+const repairOk = bm.repairBarrier(dmgBarrier, 100, 2);
+assert.strictEqual(repairOk.repaired, true);
+assert.strictEqual(dmgBarrier.durability, dmgBarrier.maxDurability);
+
+console.log("All Phase 08 resource and repair tests passed.");

@@ -37,6 +37,16 @@
       return true;
     }
 
+    toggleRepairMode() {
+      if (this.engine.repairsRemaining <= 0) {
+        this.repairMode = false;
+        return false;
+      }
+      this.repairMode = !this.repairMode;
+      this.preview.active = !this.repairMode;
+      return this.repairMode;
+    }
+
     rotatePreview(deltaAngle = Math.PI / 12) {
       this.preview.angle = (this.preview.angle + deltaAngle) % (Math.PI * 2);
     }
@@ -100,6 +110,14 @@
         if (e.key === "r" || e.key === "R") {
           if (this.engine.isConstructionAllowed()) {
             this.rotatePreview(Math.PI / 12);
+          }
+          return;
+        }
+
+        if (e.key === "f" || e.key === "F") {
+          if (this.engine.isConstructionAllowed()) {
+            this.toggleRepairMode();
+            if (this.engine.ui && this.engine.ui.refreshHud) this.engine.ui.refreshHud();
           }
           return;
         }
