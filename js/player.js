@@ -17,6 +17,12 @@
         angle: 0
       };
       this.repairMode = false;
+      this.touchState = {
+        active: false,
+        startX: 0,
+        startY: 0,
+        moved: false
+      };
       this.bindInputs();
     }
 
@@ -95,6 +101,61 @@
 
       canvas.addEventListener("contextmenu", (e) => {
         e.preventDefault();
+      });
+
+      // Touch controls for mobile / tablet
+      canvas.addEventListener("touchstart", (e) => {
+        if (this.engine.audio) this.engine.audio.unlock();
+        if (this.engine.scene === window.ME.SCENE.PAUSED || !this.engine.isConstructionAllowed()) return;
+        if (e.touches.length !== 1) return;
+        e.preventDefault();
+
+        const touch = e.touches[0];
+        const pt = this.engine.screenToWorld(touch.clientX, touch.clientY);
+        this.touchState.active = true;
+        this.touchState.startX = pt.x;
+        this.touchState.startY = pt.y;
+        this.touchState.moved = false;
+
+        this.preview.x = pt.x;
+        this.preview.y = pt.y;
+        this.preview.active = !this.repairMode && pt.inside;
+      }, { passive: false });
+
+      canvas.addEventListener("touchmove", (e) => {
+        if (!this.touchState.active || !this.engine.isConstructionAllowed()) return;
+        if (e.touches.length !== 1) return;
+        e.preventDefault();
+
+        const touch = e.touches[0];
+        const pt = this.engine.screenToWorld(touch.clientX, touch.clientY);
+        if (Math.hypot(pt.x - this.touchState.startX, pt.y - this.touchState.startY) > 10) {
+          this.touchState.moved = true;
+        }
+        this.preview.x = pt.x;
+        this.preview.y = pt.y;
+        this.preview.active = !this.repairMode && pt.inside;
+      }, { passive: false });
+
+      canvas.addEventListener("touchend", (e) => {
+        if (!this.touchState.active) return;
+        e.preventDefault();
+        const wasInside = this.preview.x >= 0 && this.preview.y >= 0;
+        this.touchState.active = false;
+        if (!this.engine.isConstructionAllowed() || !wasInside) return;
+
+        if (this.repairMode) {
+          this.engine.tryRepairAt(this.preview.x, this.preview.y);
+          return;
+        }
+
+        // Tap or drag-release onto a valid zone deploys barrier
+        this.engine.tryPlaceBarrier(this.preview.x, this.preview.y, this.preview.angle, this.selectedType);
+      }, { passive: false });
+
+      canvas.addEventListener("touchcancel", () => {
+        this.touchState.active = false;
+        this.preview.active = false;
       });
 
       window.addEventListener("keydown", (e) => {

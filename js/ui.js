@@ -306,6 +306,14 @@
         }
       });
 
+      bind("btn-cancel-place", () => {
+        if (this.engine && this.engine.player) {
+          this.engine.player.preview.active = false;
+          this.engine.player.repairMode = false;
+          this.refreshHud();
+        }
+      });
+
       bind("btn-repair-mode", () => {
         if (this.engine && this.engine.player && this.engine.isConstructionAllowed()) {
           this.engine.player.toggleRepairMode();

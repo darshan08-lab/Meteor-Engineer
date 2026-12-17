@@ -254,4 +254,16 @@ assert.ok(ps.rings[0].radius > 6);
 ps.update(1.0);
 assert.strictEqual(ps.particles.length, 0);
 
-console.log("All Phase 17 audio and particle VFX tests passed.");
+// Test PlayerController rotation and touch/primary placement flow
+engine.startCampaignLevel(1);
+const startAngle = engine.player.preview.angle;
+engine.player.rotatePreview(Math.PI / 6);
+assert.ok(Math.abs(engine.player.preview.angle - (startAngle + Math.PI / 6)) < 0.001);
+const matsBefore = engine.player.materials;
+engine.player.handlePrimaryAction(640, 210);
+assert.strictEqual(engine.player.materials, matsBefore - 20);
+// Right-click / cancel removes newly placed barrier and refunds materials during BUILD
+engine.player.handleCancelOrRemove(640, 210);
+assert.strictEqual(engine.player.materials, matsBefore);
+
+console.log("All Phase 18 responsive controls and player input tests passed.");
