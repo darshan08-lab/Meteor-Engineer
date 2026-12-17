@@ -37,6 +37,7 @@
       this.elapsedTime = 0;
       this.stars = this.createStarfield(160);
       this.nebulaAngle = 0;
+      this.station = new window.ME.SpaceStation(LOGICAL_WIDTH * 0.5, LOGICAL_HEIGHT * 0.5);
 
       this.handleResize = this.resize.bind(this);
       this.loop = this.tick.bind(this);
@@ -144,6 +145,7 @@
 
       this.elapsedTime += dt;
       this.nebulaAngle += dt * 0.04;
+      if (this.station) this.station.update(dt);
 
       for (const star of this.stars) {
         star.x -= star.speed * dt;
@@ -176,6 +178,7 @@
 
       if (this.scene !== SCENE.MENU) {
         this.renderConstructionGrid(ctx);
+        if (this.station) this.station.render(ctx);
       }
 
       ctx.restore();
