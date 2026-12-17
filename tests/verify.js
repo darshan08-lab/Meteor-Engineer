@@ -141,4 +141,12 @@ for (let i = 0; i < 600 && engine.scene === SCENE.WAVE; i += 1) {
 assert.strictEqual(engine.scene, SCENE.BUILD);
 assert.strictEqual(engine.currentWaveNumber, 2);
 
-console.log("All Phase 10 Level 1 tests passed.");
+// Test Level 2 multiple modules and reinforced barriers
+assert.strictEqual(engine.startCampaignLevel(2), true);
+assert.strictEqual(engine.station.modules.length, 3);
+assert.ok(engine.player.unlockedTypes.includes("reinforced"));
+assert.strictEqual(engine.currentLevel.waves.length, 3);
+const reinfPlace = engine.tryPlaceBarrier(640, 210, 0, "reinforced");
+assert.strictEqual(reinfPlace, true);
+
+console.log("All Phase 11 Level 2 tests passed.");

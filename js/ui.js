@@ -228,9 +228,13 @@
       const objList = document.getElementById("hud-objectives-list");
       if (objList && level && level.objectives) {
         const minHp = level.starThresholds ? level.starThresholds.minHealth : 30;
+        const modStatuses = station.getCriticalModulesStatus()
+          .filter((m) => m.id !== "core")
+          .map((m) => `<li class="${m.alive ? "obj-ok" : "obj-fail"}">&bull; ${m.name}: ${Math.max(0, Math.round((m.health / m.maxHealth) * 100))}%</li>`)
+          .join("");
         objList.innerHTML = level.objectives
           .map((obj) => `<li class="${healthPct >= minHp ? "obj-ok" : "obj-fail"}">&bull; ${obj}</li>`)
-          .join("");
+          .join("") + modStatuses;
       }
 
       const tutEl = document.getElementById("hud-tutorial-banner");
