@@ -307,6 +307,253 @@ body {
   gap: 1rem;
 }
 
+.text-center {
+  text-align: center;
+}
+
+.text-cyan {
+  color: var(--cyan);
+}
+
+.text-gold {
+  color: var(--gold);
+}
+
+.text-green {
+  color: var(--green);
+}
+
+.text-red {
+  color: var(--red);
+}
+
+.btn-sm {
+  padding: 0.48rem 0.85rem;
+  font-size: 0.78rem;
+}
+
+.hud-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.75rem;
+  z-index: 15;
+}
+
+.hud-overlay[hidden] {
+  display: none;
+}
+
+.hud-topbar,
+.hud-bottombar,
+.hud-objective-box {
+  pointer-events: auto;
+  width: auto;
+  border-radius: 12px;
+}
+
+.hud-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  padding: 0.55rem 0.9rem;
+}
+
+.hud-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+
+.hud-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 64px;
+}
+
+.hud-label {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+
+.hud-stat strong {
+  font-size: 0.95rem;
+  letter-spacing: 0.05em;
+}
+
+.hud-health-stat {
+  min-width: 150px;
+}
+
+.hud-bar-wrap {
+  width: 130px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.hud-bar-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #38ef7d, #38f2ff);
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.hud-objective-box {
+  align-self: flex-start;
+  max-width: 300px;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.78rem;
+}
+
+.hud-objectives-list {
+  list-style: none;
+  margin-top: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: #cfe6ff;
+}
+
+.hud-objectives-list li.obj-ok {
+  color: var(--green);
+}
+
+.hud-objectives-list li.obj-fail {
+  color: var(--red);
+}
+
+.hud-tutorial-banner {
+  margin-top: 0.5rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid rgba(56, 242, 255, 0.22);
+  color: var(--cyan);
+  line-height: 1.35;
+}
+
+.hud-bottombar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding: 0.55rem 0.85rem;
+}
+
+.barrier-palette {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.barrier-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  padding: 0.4rem 0.68rem;
+  border-radius: 9px;
+  border: 1px solid rgba(147, 172, 201, 0.28);
+  background: rgba(12, 27, 56, 0.8);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+.barrier-btn.selected {
+  border-color: var(--cyan);
+  box-shadow: 0 0 14px rgba(56, 242, 255, 0.32);
+  background: rgba(19, 48, 92, 0.92);
+}
+
+.barrier-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.barrier-btn small {
+  color: var(--text-muted);
+  font-size: 0.68rem;
+}
+
+.hud-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.btn-active-mode {
+  border-color: var(--green);
+  color: var(--green);
+  box-shadow: 0 0 12px rgba(56, 239, 125, 0.3);
+}
+
+.overlay-title {
+  margin: 0.4rem 0 0.5rem;
+  font-size: 1.7rem;
+  letter-spacing: 0.12em;
+}
+
+.overlay-sub {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  margin-bottom: 1.2rem;
+}
+
+.victory-stars {
+  font-size: 2.1rem;
+  letter-spacing: 0.25rem;
+  color: var(--gold);
+  text-shadow: 0 0 16px rgba(255, 209, 92, 0.5);
+  margin-bottom: 1rem;
+}
+
+.summary-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.summary-item {
+  padding: 0.75rem;
+  border-radius: 10px;
+  border: 1px solid rgba(147, 172, 201, 0.2);
+  background: rgba(11, 24, 52, 0.7);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.summary-item span {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+
+.summary-item strong {
+  font-size: 1.2rem;
+}
+
+.overlay-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
 @media (max-width: 600px) {
   .menu-panel {
     padding: 1.5rem 1.2rem;

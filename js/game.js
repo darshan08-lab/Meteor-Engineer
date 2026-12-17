@@ -42,9 +42,15 @@
       this.barrierManager = new window.ME.BarrierManager();
       this.physics = new window.ME.PhysicsSystem();
       this.player = new window.ME.PlayerController(this);
+      this.currentLevel = null;
+      this.currentWaveIndex = 0;
       this.currentWaveNumber = 1;
       this.repairsRemaining = 2;
       this.maxRepairsPerInterval = 2;
+      this.score = 0;
+      this.missionTime = 0;
+      this.damageTakenTotal = 0;
+      this.gravityField = null;
 
       this.handleResize = this.resize.bind(this);
       this.loop = this.tick.bind(this);
@@ -174,17 +180,120 @@
       return false;
     }
 
+    onWaveCompleted() {
+      this.score += 200;
+      const waves = this.currentLevel ? this.currentLevel.waves : [];
+      if (this.currentWaveIndex + 1 >= waves.length) {
+        this.finishMission(true);
+        return;
+      }
+
+      this.currentWaveIndex += 1;
+      this.currentWaveNumber = this.currentWaveIndex + 1;
+      const nextWave = waves[this.currentWaveIndex];
+      if (this.player && nextWave && nextWave.materialBonus) {
+        this.player.materials += nextWave.materialBonus;
+      }
+      this.repairsRemaining = this.currentLevel && typeof this.currentLevel.repairsPerWave === "number"
+        ? this.currentLevel.repairsPerWave
+        : 2;
+      if (this.meteorManager && nextWave) {
+        this.meteorManager.prepareWave(nextWave, this.station);
+      }
+      this.setScene(SCENE.BUILD);
+    }
+
     startNextWave() {
       if (this.scene === SCENE.BUILD || this.scene === SCENE.REPAIR) {
         this.setScene(SCENE.WAVE);
       }
     }
 
-    handleMeteorDestroyed() {}
-    handleMeteorDeflected() {}
-    handleMeteorBlocked() {}
+    evaluateStars(levelConfig, station, remainingMaterials, maxMaterials) {
+      if (!levelConfig || !station) return 1;
+      const healthPct = station.getHealthPercent();
+      const thresholds = levelConfig.starThresholds || {
+        minHealth: 30,
+        twoStarHealth: 65,
+        threeStarHealth: 85,
+        threeStarMaterialRatio: 0.15
+      };
+
+      if (!station.isOperational() || healthPct < (thresholds.minHealth || 0)) {
+        return 0;
+      }
+
+      const matRatio = maxMaterials > 0 ? remainingMaterials / maxMaterials : 0;
+      if (healthPct >= thresholds.threeStarHealth && matRatio >= (thresholds.threeStarMaterialRatio || 0)) {
+        return 3;
+      }
+      if (healthPct >= thresholds.twoStarHealth) {
+        return 2;
+      }
+      return 1;
+    }
+
+    computeFinalBonus() {
+      if (!this.station || !this.player) return 0;
+      const healthBonus = this.station.getHealthPercent() * 8;
+      const materialBonus = this.player.materials * 3;
+      const perfectBonus = this.damageTakenTotal === 0 ? 400 : 0;
+      return healthBonus + materialBonus + perfectBonus;
+    }
+
+    handleMeteorDestroyed(meteor) {
+      this.score += meteor ? meteor.scoreValue : 50;
+      if (this.ui && this.ui.refreshHud) this.ui.refreshHud();
+    }
+
+    handleMeteorDeflected(meteor) {
+      this.score += meteor ? Math.round(meteor.scoreValue * 0.65) : 45;
+      if (this.ui && this.ui.refreshHud) this.ui.refreshHud();
+    }
+
+    handleMeteorBlocked() {
+      this.score += 15;
+      if (this.ui && this.ui.refreshHud) this.ui.refreshHud();
+    }
+
     handleBarrierDestroyed() {}
-    handleStationHit() {}
+
+    handleStationHit(meteor, hitMod, dmg) {
+      this.damageTakenTotal += dmg;
+      if (this.ui && this.ui.refreshHud) this.ui.refreshHud();
+      if (!this.station.isOperational()) {
+        this.finishMission(false, "Critical station structure destroyed.");
+      }
+    }
+
+    finishMission(won, reason = "") {
+      if (this.scene === SCENE.VICTORY || this.scene === SCENE.DEFEAT) return;
+      if (won) {
+        this.score += this.computeFinalBonus();
+        const stars = this.evaluateStars(
+          this.currentLevel,
+          this.station,
+          this.player.materials,
+          this.player.maxMaterials
+        );
+        if (stars <= 0) {
+          this.setScene(SCENE.DEFEAT);
+          if (this.ui && this.ui.showDefeat) {
+            this.ui.showDefeat(this.score, this.station.getHealthPercent(), "Station hull fell below required threshold.");
+          }
+          return;
+        }
+        this.setScene(SCENE.VICTORY);
+        if (this.ui && this.ui.showVictory) {
+          this.ui.showVictory(this.currentLevel, this.score, stars, this.station.getHealthPercent());
+        }
+      } else {
+        this.setScene(SCENE.DEFEAT);
+        if (this.ui && this.ui.showDefeat) {
+          this.ui.showDefeat(this.score, this.station ? this.station.getHealthPercent() : 0, reason || "Station hull integrity failed.");
+        }
+      }
+    }
 
     start() {
       if (this.rafId !== null) return;
@@ -215,6 +324,9 @@
 
       this.elapsedTime += dt;
       this.nebulaAngle += dt * 0.04;
+      if (this.scene === SCENE.BUILD || this.scene === SCENE.WAVE || this.scene === SCENE.REPAIR) {
+        this.missionTime += dt;
+      }
       if (this.station) this.station.update(dt);
       if (this.barrierManager) this.barrierManager.update(dt);
       if (this.scene === SCENE.WAVE && this.meteorManager) {
@@ -237,6 +349,13 @@
           }
           this.meteorManager.meteors = this.meteorManager.meteors.filter((m) => !m.dead);
         }
+
+        if (this.meteorManager.isWaveComplete() && this.station.isOperational()) {
+          this.onWaveCompleted();
+        }
+      }
+      if (this.ui && this.ui.refreshHud && (this.scene === SCENE.BUILD || this.scene === SCENE.WAVE || this.scene === SCENE.REPAIR)) {
+        this.ui.refreshHud();
       }
 
       for (const star of this.stars) {

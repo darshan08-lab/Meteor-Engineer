@@ -137,6 +137,113 @@
         </div>
       </div>
     </section>
+
+    <!-- In-Game HUD -->
+    <div id="hud-overlay" class="hud-overlay" hidden>
+      <header class="hud-topbar glass-panel">
+        <div class="hud-group">
+          <div class="hud-stat">
+            <span class="hud-label">SECTOR</span>
+            <strong id="hud-level">LVL 1</strong>
+          </div>
+          <div class="hud-stat hud-health-stat">
+            <span class="hud-label">STATION HULL</span>
+            <div class="hud-bar-wrap">
+              <div id="hud-health-bar" class="hud-bar-fill"></div>
+            </div>
+            <strong id="hud-health-text">100%</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">MATERIALS</span>
+            <strong id="hud-materials" class="text-cyan">120</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">BARRIERS</span>
+            <strong id="hud-durability">100%</strong>
+          </div>
+        </div>
+        <div class="hud-group">
+          <div class="hud-stat">
+            <span class="hud-label">WAVE</span>
+            <strong id="hud-wave">1 / 2</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">TIME</span>
+            <strong id="hud-time">00:00</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">SCORE</span>
+            <strong id="hud-score" class="text-gold">0</strong>
+          </div>
+          <button id="btn-hud-pause" class="btn btn-ghost btn-sm" type="button">PAUSE</button>
+        </div>
+      </header>
+
+      <aside id="hud-objective-box" class="hud-objective-box glass-panel">
+        <span class="hud-label">MISSION OBJECTIVES</span>
+        <ul id="hud-objectives-list" class="hud-objectives-list"></ul>
+        <p id="hud-tutorial-banner" class="hud-tutorial-banner" hidden></p>
+      </aside>
+
+      <footer class="hud-bottombar glass-panel">
+        <div id="barrier-palette" class="barrier-palette"></div>
+        <div class="hud-actions">
+          <button id="btn-rotate-barrier" class="btn btn-ghost btn-sm" type="button" title="Rotate (R)">ROTATE (R)</button>
+          <button id="btn-repair-mode" class="btn btn-ghost btn-sm" type="button" title="Repair Barrier (F)">REPAIR (<span id="hud-repairs">2</span>)</button>
+          <button id="btn-start-wave" class="btn btn-primary btn-sm" type="button">LAUNCH WAVE</button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Pause Overlay -->
+    <section id="screen-pause" class="ui-screen" aria-label="Game Paused" hidden>
+      <div class="modal-panel glass-panel narrow-panel text-center">
+        <span class="panel-kicker">SIMULATION SUSPENDED</span>
+        <h2 class="overlay-title">MISSION PAUSED</h2>
+        <div class="overlay-actions">
+          <button id="btn-resume" class="btn btn-primary" type="button">RESUME</button>
+          <button id="btn-pause-restart" class="btn btn-secondary" type="button">RESTART LEVEL</button>
+          <button id="btn-pause-levels" class="btn btn-ghost" type="button">LEVEL SELECTION</button>
+          <button id="btn-pause-menu" class="btn btn-ghost" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Over Overlay -->
+    <section id="screen-defeat" class="ui-screen" aria-label="Mission Failed" hidden>
+      <div class="modal-panel glass-panel narrow-panel text-center">
+        <span class="panel-kicker text-red">STATION CRITICAL</span>
+        <h2 class="overlay-title text-red">MISSION FAILED</h2>
+        <p id="defeat-reason" class="overlay-sub">Station hull integrity failed.</p>
+        <div class="summary-stats">
+          <div class="summary-item"><span>FINAL SCORE</span><strong id="defeat-score">0</strong></div>
+          <div class="summary-item"><span>STATION HEALTH</span><strong id="defeat-health">0%</strong></div>
+        </div>
+        <div class="overlay-actions">
+          <button id="btn-defeat-retry" class="btn btn-primary" type="button">RETRY LEVEL</button>
+          <button id="btn-defeat-levels" class="btn btn-secondary" type="button">LEVEL SELECTION</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Victory Overlay -->
+    <section id="screen-victory" class="ui-screen" aria-label="Mission Completed" hidden>
+      <div class="modal-panel glass-panel narrow-panel text-center">
+        <span id="victory-kicker" class="panel-kicker text-green">SECTOR SECURED</span>
+        <h2 id="victory-title" class="overlay-title text-green">MISSION COMPLETED</h2>
+        <p id="victory-subtitle" class="overlay-sub">All incoming meteor waves neutralized.</p>
+        <div id="victory-stars" class="victory-stars" aria-label="Stars Earned">★★★</div>
+        <div class="summary-stats">
+          <div class="summary-item"><span>FINAL SCORE</span><strong id="victory-score">0</strong></div>
+          <div class="summary-item"><span>STATION SURVIVAL</span><strong id="victory-survival">100%</strong></div>
+        </div>
+        <div class="overlay-actions">
+          <button id="btn-victory-next" class="btn btn-primary" type="button">NEXT LEVEL</button>
+          <button id="btn-victory-replay" class="btn btn-secondary" type="button">REPLAY LEVEL</button>
+          <button id="btn-victory-levels" class="btn btn-ghost" type="button">LEVEL SELECTION</button>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script defer src="js/station.js"></script>

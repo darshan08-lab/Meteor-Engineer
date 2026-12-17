@@ -10,24 +10,61 @@
         levels: document.getElementById("screen-levels"),
         howto: document.getElementById("screen-howto"),
         settings: document.getElementById("screen-settings"),
-        credits: document.getElementById("screen-credits")
+        credits: document.getElementById("screen-credits"),
+        pause: document.getElementById("screen-pause"),
+        defeat: document.getElementById("screen-defeat"),
+        victory: document.getElementById("screen-victory")
       };
+      this.hudEl = document.getElementById("hud-overlay");
       this.soundEnabled = true;
+      this.engine = null;
       this.bindMenuNavigation();
+      this.bindHudControls();
+    }
+
+    attachEngine(engine) {
+      this.engine = engine;
     }
 
     showScreen(name) {
       Object.entries(this.screens).forEach(([key, el]) => {
         if (!el) return;
-        el.hidden = key !== name;
-        el.classList.toggle("active", key === name);
+        const active = key === name;
+        el.hidden = !active;
+        el.classList.toggle("active", active);
       });
     }
 
     onSceneChange(scene) {
-      if (scene === window.ME.SCENE.MENU) {
+      const SCENE = window.ME.SCENE;
+      if (scene === SCENE.MENU) {
+        if (this.hudEl) this.hudEl.hidden = true;
         this.showScreen("menu");
+        return;
       }
+
+      if (scene === SCENE.PAUSED) {
+        if (this.hudEl) this.hudEl.hidden = false;
+        this.showScreen("pause");
+        return;
+      }
+
+      if (scene === SCENE.VICTORY) {
+        if (this.hudEl) this.hudEl.hidden = false;
+        this.showScreen("victory");
+        return;
+      }
+
+      if (scene === SCENE.DEFEAT) {
+        if (this.hudEl) this.hudEl.hidden = false;
+        this.showScreen("defeat");
+        return;
+      }
+
+      if (this.hudEl) this.hudEl.hidden = false;
+      this.showScreen(null);
+      this.renderBarrierPalette();
+      this.refreshHud();
     }
 
     bindMenuNavigation() {
@@ -36,7 +73,13 @@
         if (el) el.addEventListener("click", fn);
       };
 
-      bind("btn-play", () => this.showScreen("levels"));
+      bind("btn-play", () => {
+        if (this.engine && typeof this.engine.startCampaignLevel === "function" && window.ME.LEVELS) {
+          this.engine.startCampaignLevel(1);
+        } else {
+          this.showScreen("levels");
+        }
+      });
       bind("btn-levels", () => this.showScreen("levels"));
       bind("btn-howto", () => this.showScreen("howto"));
       bind("btn-settings", () => this.showScreen("settings"));
@@ -52,6 +95,186 @@
         const btn = document.getElementById("btn-sound-toggle");
         if (btn) btn.textContent = `SOUND: ${this.soundEnabled ? "ON" : "OFF"}`;
       });
+    }
+
+    bindHudControls() {
+      const bind = (id, fn) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("click", fn);
+      };
+
+      bind("btn-hud-pause", () => this.engine && this.engine.togglePause());
+      bind("btn-resume", () => this.engine && this.engine.togglePause());
+      bind("btn-pause-restart", () => this.engine && this.engine.restartCurrentLevel && this.engine.restartCurrentLevel());
+      bind("btn-pause-levels", () => {
+        if (this.engine) this.engine.setScene(window.ME.SCENE.MENU);
+        this.showScreen("levels");
+      });
+      bind("btn-pause-menu", () => {
+        if (this.engine) this.engine.setScene(window.ME.SCENE.MENU);
+      });
+
+      bind("btn-defeat-retry", () => this.engine && this.engine.restartCurrentLevel && this.engine.restartCurrentLevel());
+      bind("btn-defeat-levels", () => {
+        if (this.engine) this.engine.setScene(window.ME.SCENE.MENU);
+        this.showScreen("levels");
+      });
+
+      bind("btn-victory-replay", () => this.engine && this.engine.restartCurrentLevel && this.engine.restartCurrentLevel());
+      bind("btn-victory-levels", () => {
+        if (this.engine) this.engine.setScene(window.ME.SCENE.MENU);
+        this.showScreen("levels");
+      });
+      bind("btn-victory-next", () => {
+        if (this.engine && this.engine.currentLevel && this.engine.startCampaignLevel) {
+          const nextId = this.engine.currentLevel.id + 1;
+          if (nextId <= 6) {
+            this.engine.startCampaignLevel(nextId);
+          } else {
+            this.engine.setScene(window.ME.SCENE.MENU);
+            this.showScreen("levels");
+          }
+        }
+      });
+
+      bind("btn-rotate-barrier", () => {
+        if (this.engine && this.engine.player && this.engine.isConstructionAllowed()) {
+          this.engine.player.rotatePreview(Math.PI / 12);
+        }
+      });
+
+      bind("btn-repair-mode", () => {
+        if (this.engine && this.engine.player && this.engine.isConstructionAllowed()) {
+          this.engine.player.toggleRepairMode();
+          this.refreshHud();
+        }
+      });
+
+      bind("btn-start-wave", () => {
+        if (this.engine) this.engine.startNextWave();
+      });
+    }
+
+    renderBarrierPalette() {
+      const container = document.getElementById("barrier-palette");
+      if (!container || !this.engine || !this.engine.player || !window.ME.BARRIER_TYPES) return;
+      const types = window.ME.BARRIER_TYPES;
+      const player = this.engine.player;
+      container.innerHTML = "";
+
+      Object.values(types).forEach((preset) => {
+        const unlocked = player.unlockedTypes.includes(preset.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `barrier-btn${player.selectedType === preset.id && !player.repairMode ? " selected" : ""}`;
+        btn.disabled = !unlocked || player.materials < preset.cost || !this.engine.isConstructionAllowed();
+        btn.innerHTML = `<span>[${preset.key}] ${preset.shortName}</span><small>${unlocked ? `Cost ${preset.cost}` : "Locked"}</small>`;
+        btn.addEventListener("click", () => {
+          player.selectBarrierType(preset.id);
+          this.refreshHud();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    refreshHud() {
+      if (!this.engine || !this.engine.station || !this.engine.player) return;
+      const level = this.engine.currentLevel;
+      const station = this.engine.station;
+      const player = this.engine.player;
+      const healthPct = station.getHealthPercent();
+
+      const setText = (id, txt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+
+      setText("hud-level", level ? `LVL ${level.id}: ${level.name.toUpperCase()}` : "SANDBOX");
+      setText("hud-health-text", `${healthPct}%`);
+      setText("hud-materials", String(player.materials));
+      setText("hud-durability", `${this.engine.barrierManager.getAverageDurabilityPercent()}%`);
+      const totalWaves = level && level.waves ? level.waves.length : 1;
+      setText("hud-wave", `${this.engine.currentWaveNumber} / ${totalWaves}`);
+      setText("hud-score", String(this.engine.score));
+      setText("hud-repairs", String(this.engine.repairsRemaining));
+
+      const mins = String(Math.floor(this.engine.missionTime / 60)).padStart(2, "0");
+      const secs = String(Math.floor(this.engine.missionTime % 60)).padStart(2, "0");
+      setText("hud-time", `${mins}:${secs}`);
+
+      const healthBar = document.getElementById("hud-health-bar");
+      if (healthBar) {
+        healthBar.style.width = `${healthPct}%`;
+        healthBar.style.background = healthPct > 50
+          ? "linear-gradient(90deg, #38ef7d, #38f2ff)"
+          : healthPct > 25
+            ? "linear-gradient(90deg, #ffd15c, #ff8c38)"
+            : "linear-gradient(90deg, #ff3b4e, #ff7647)";
+      }
+
+      const repairBtn = document.getElementById("btn-repair-mode");
+      if (repairBtn) {
+        repairBtn.classList.toggle("btn-active-mode", Boolean(player.repairMode));
+        repairBtn.disabled = !this.engine.isConstructionAllowed() || this.engine.repairsRemaining <= 0;
+      }
+
+      const waveBtn = document.getElementById("btn-start-wave");
+      if (waveBtn) {
+        const isBuild = this.engine.isConstructionAllowed();
+        waveBtn.disabled = !isBuild;
+        waveBtn.textContent = isBuild ? "LAUNCH WAVE" : "WAVE ACTIVE";
+      }
+
+      const objList = document.getElementById("hud-objectives-list");
+      if (objList && level && level.objectives) {
+        const minHp = level.starThresholds ? level.starThresholds.minHealth : 30;
+        objList.innerHTML = level.objectives
+          .map((obj) => `<li class="${healthPct >= minHp ? "obj-ok" : "obj-fail"}">&bull; ${obj}</li>`)
+          .join("");
+      }
+
+      const tutEl = document.getElementById("hud-tutorial-banner");
+      if (tutEl) {
+        if (level && level.tutorialHint && this.engine.isConstructionAllowed()) {
+          tutEl.hidden = false;
+          tutEl.textContent = level.tutorialHint;
+        } else {
+          tutEl.hidden = true;
+        }
+      }
+
+      this.renderBarrierPalette();
+    }
+
+    showDefeat(score, healthPct, reason) {
+      const setText = (id, txt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+      setText("defeat-score", String(score));
+      setText("defeat-health", `${healthPct}%`);
+      setText("defeat-reason", reason);
+    }
+
+    showVictory(level, score, stars, healthPct) {
+      const setText = (id, txt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+      const isFinal = level && level.id === 6;
+      setText("victory-kicker", isFinal ? "CAMPAIGN COMPLETE" : "SECTOR SECURED");
+      setText("victory-title", isFinal ? "GALAXY SAVED" : "MISSION COMPLETED");
+      setText("victory-subtitle", isFinal
+        ? "All 6 sectors defended and the Apocalypse Core has been neutralized!"
+        : `Sector ${level ? level.id : ""} defended successfully.`);
+      setText("victory-stars", `${"★".repeat(stars)}${"☆".repeat(3 - stars)}`);
+      setText("victory-score", String(score));
+      setText("victory-survival", `${healthPct}%`);
+
+      const nextBtn = document.getElementById("btn-victory-next");
+      if (nextBtn) {
+        nextBtn.hidden = Boolean(isFinal);
+      }
     }
   }
 

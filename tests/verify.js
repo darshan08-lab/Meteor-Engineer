@@ -11,8 +11,10 @@ require("../js/station.js");
 require("../js/meteor.js");
 require("../js/barrier.js");
 require("../js/physics.js");
+require("../js/player.js");
+require("../js/game.js");
 
-const { SpaceStation, MeteorManager, Meteor, BarrierManager, PhysicsSystem } = global.window.ME;
+const { SpaceStation, MeteorManager, Meteor, BarrierManager, PhysicsSystem, GameEngine } = global.window.ME;
 
 // Test SpaceStation initialization and damage tracking
 const station = new SpaceStation(640, 360, ["core", "comms", "reactor"], 100, ["core", "comms"]);
@@ -100,4 +102,26 @@ const repairOk = bm.repairBarrier(dmgBarrier, 100, 2);
 assert.strictEqual(repairOk.repaired, true);
 assert.strictEqual(dmgBarrier.durability, dmgBarrier.maxDurability);
 
-console.log("All Phase 08 resource and repair tests passed.");
+// Test GameEngine star rating evaluation
+const mockCanvas = {
+  width: 1280,
+  height: 720,
+  getContext: () => ({}),
+  addEventListener: () => {},
+  getBoundingClientRect: () => ({ left: 0, top: 0, width: 1280, height: 720 }),
+  parentElement: { getBoundingClientRect: () => ({ width: 1280, height: 720 }) }
+};
+const engine = new GameEngine(mockCanvas, null);
+const mockLevel = {
+  starThresholds: { minHealth: 50, twoStarHealth: 75, threeStarHealth: 90, threeStarMaterialRatio: 0.2 }
+};
+engine.station.health = 95;
+assert.strictEqual(engine.evaluateStars(mockLevel, engine.station, 30, 100), 3);
+engine.station.health = 80;
+assert.strictEqual(engine.evaluateStars(mockLevel, engine.station, 10, 100), 2);
+engine.station.health = 55;
+assert.strictEqual(engine.evaluateStars(mockLevel, engine.station, 10, 100), 1);
+engine.station.health = 40;
+assert.strictEqual(engine.evaluateStars(mockLevel, engine.station, 10, 100), 0);
+
+console.log("All Phase 09 scoring and star rating tests passed.");
