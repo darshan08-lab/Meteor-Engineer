@@ -159,4 +159,19 @@ assert.strictEqual(engine.tryPlaceBarrier(640, 40, 0, "energy"), false);
 // Inside allowed zone should succeed
 assert.strictEqual(engine.tryPlaceBarrier(450, 360, Math.PI / 2, "energy"), true);
 
-console.log("All Phase 12 Level 3 tests passed.");
+// Test Level 4 cluster meteor mid-air fragmentation & reflective barriers
+assert.strictEqual(engine.startCampaignLevel(4), true);
+assert.ok(engine.player.unlockedTypes.includes("reflective"));
+assert.strictEqual(engine.currentLevel.waves.length, 4);
+assert.strictEqual(engine.repairsRemaining, 1);
+
+const clusterTestMM = new MeteorManager(1280, 720);
+clusterTestMM.prepareWave({
+  entries: [{ type: "cluster", angle: 0, delay: 0, midAirSplitRadius: 300 }]
+}, station);
+for (let i = 0; i < 160; i += 1) {
+  clusterTestMM.update(0.03);
+}
+assert.ok(clusterTestMM.meteors.length >= 2, "Cluster meteor should split into multiple fragments");
+
+console.log("All Phase 13 Level 4 tests passed.");

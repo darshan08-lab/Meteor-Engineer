@@ -193,6 +193,80 @@
           ]
         }
       ]
+    },
+    {
+      id: 4,
+      name: "Fragmentation Zone",
+      difficulty: "Medium-Hard",
+      description: "Unstable cluster meteors fracture mid-approach into spreading fragment volleys.",
+      story: "Incoming meteors are breaking apart before reaching the station.",
+      environment: {
+        tint: "#131838",
+        planetColor: "rgba(180, 120, 255, 0.36)",
+        asteroidBelt: true
+      },
+      modules: ["core", "comms", "power"],
+      requiredModules: ["core", "comms", "power"],
+      stationMaxHealth: 125,
+      startingMaterials: 210,
+      unlockedBarriers: ["basic", "reinforced", "energy", "reflective"],
+      repairsPerWave: 1,
+      zoneConfig: {
+        minBuildRadius: 115,
+        maxBuildRadius: 315
+      },
+      tutorialHint: "Cluster Meteors split into 3 fragments! Place Reflective Barriers [4] angled to deflect fragments away from Power & Comms.",
+      objectives: [
+        "Protect Comms Array & Power Grid",
+        "Stop meteor fragments over 4 waves",
+        "Maintain at least 40% station health"
+      ],
+      starThresholds: {
+        minHealth: 40,
+        twoStarHealth: 68,
+        threeStarHealth: 84,
+        threeStarMaterialRatio: 0.12
+      },
+      waves: [
+        {
+          materialBonus: 45,
+          entries: [
+            { type: "cluster", angle: -Math.PI * 0.5, delay: 0.4, targetModule: "comms", midAirSplitRadius: 270 },
+            { type: "small", angle: 0.15, delay: 1.5, targetModule: "power" },
+            { type: "medium", angle: Math.PI * 0.8, delay: 2.6 }
+          ]
+        },
+        {
+          materialBonus: 50,
+          entries: [
+            { type: "cluster", angle: 0, delay: 0.3, targetModule: "power", midAirSplitRadius: 275 },
+            { type: "cluster", angle: -Math.PI * 0.65, delay: 1.6, targetModule: "comms", midAirSplitRadius: 270 },
+            { type: "medium", angle: Math.PI * 0.45, delay: 2.8 },
+            { type: "small", angle: Math.PI, delay: 3.7 }
+          ]
+        },
+        {
+          materialBonus: 50,
+          entries: [
+            { type: "cluster", angle: -Math.PI * 0.4, delay: 0.3, targetModule: "comms", midAirSplitRadius: 280 },
+            { type: "heavy", angle: Math.PI * 0.9, delay: 1.4 },
+            { type: "cluster", angle: 0.2, delay: 2.3, targetModule: "power", midAirSplitRadius: 275 },
+            { type: "small", angle: -Math.PI * 0.85, delay: 3.4, speedScale: 1.15 },
+            { type: "medium", angle: Math.PI * 0.6, delay: 4.1 }
+          ]
+        },
+        {
+          materialBonus: 0,
+          entries: [
+            { type: "cluster", angle: -Math.PI * 0.5, delay: 0.3, targetModule: "comms", midAirSplitRadius: 285 },
+            { type: "cluster", angle: 0, delay: 1.1, targetModule: "power", midAirSplitRadius: 285 },
+            { type: "heavy", angle: Math.PI, delay: 2.2 },
+            { type: "cluster", angle: Math.PI * 0.5, delay: 3.0, midAirSplitRadius: 265 },
+            { type: "medium", angle: -Math.PI * 0.25, delay: 4.0 },
+            { type: "small", angle: Math.PI * 0.75, delay: 4.8 }
+          ]
+        }
+      ]
     }
   ];
 

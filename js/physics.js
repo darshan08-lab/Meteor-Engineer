@@ -128,27 +128,8 @@
       meteor.hp -= meteorDamageTaken;
 
       if (meteor.type === "cluster" && !meteor.hasSplit && meteor.splitCount > 0) {
-        meteor.hasSplit = true;
-        const baseAngle = Math.atan2(meteor.vy, meteor.vx);
-        const speed = Math.max(130, Math.hypot(meteor.vx, meteor.vy) * 1.15);
-        const MeteorCls = window.ME.Meteor;
-        if (MeteorCls) {
-          const offsets = [-0.42, 0, 0.42];
-          for (const off of offsets) {
-            const ang = baseAngle + off;
-            spawnedFragments.push(
-              new MeteorCls({
-                type: "small",
-                x: cp.x + nx * 10,
-                y: cp.y + ny * 10,
-                vx: Math.cos(ang) * speed,
-                vy: Math.sin(ang) * speed,
-                hp: 14,
-                damage: 8,
-                isFragment: true
-              })
-            );
-          }
+        if (typeof meteor.createFragments === "function") {
+          spawnedFragments.push(...meteor.createFragments(cp.x, cp.y, nx, ny));
         }
       }
 

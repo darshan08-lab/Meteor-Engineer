@@ -113,6 +113,7 @@
       this.splitCount = preset.splitCount || 0;
       this.hasSplit = Boolean(opts.isFragment);
       this.isFragment = Boolean(opts.isFragment);
+      this.midAirSplitRadius = opts.midAirSplitRadius || 0;
       this.isBoss = this.type === "boss";
       this.scoreValue = preset.score;
 
@@ -161,7 +162,32 @@
       }
     }
 
-    isOutOfBounds(width, height, margin = 130) {
+    createFragments(originX, originY, normalX = 0, normalY = 0) {
+      if (this.hasSplit || this.splitCount <= 0) return [];
+      this.hasSplit = true;
+      const baseAngle = Math.atan2(this.vy, this.vx);
+      const speed = Math.max(130, Math.hypot(this.vx, this.vy) * 1.12);
+      const offsets = this.splitCount === 3 ? [-0.36, 0, 0.36] : [-0.28, 0.28];
+      const fragments = [];
+      for (const off of offsets) {
+        const ang = baseAngle + off;
+        fragments.push(
+          new Meteor({
+            type: "small",
+            x: originX + normalX * 10,
+            y: originY + normalY * 10,
+            vx: Math.cos(ang) * speed,
+            vy: Math.sin(ang) * speed,
+            hp: 14,
+            damage: 8,
+            isFragment: true
+          })
+        );
+      }
+      return fragments;
+    }
+
+    isOutOfBounds(width, height, margin = 220) {
       return (
         this.x < -margin ||
         this.x > width + margin ||
@@ -315,6 +341,7 @@
           angle,
           targetX,
           targetY,
+          midAirSplitRadius: entry.midAirSplitRadius || (preset.id === "cluster" ? 295 : 0),
           isBoss: preset.id === "boss"
         });
 
@@ -360,11 +387,25 @@
       }
       this.warnings = this.warnings.filter((w) => w.timer > 0);
 
+      const spawnedFragments = [];
       for (const m of this.meteors) {
         m.update(dt, gravityField);
+        if (m.type === "cluster" && !m.hasSplit && m.midAirSplitRadius > 0) {
+          const distFromCenter = Math.hypot(m.x - this.worldWidth * 0.5, m.y - this.worldHeight * 0.5);
+          if (distFromCenter <= m.midAirSplitRadius) {
+            const frags = m.createFragments(m.x, m.y, 0, 0);
+            if (frags.length > 0) {
+              m.dead = true;
+              spawnedFragments.push(...frags);
+            }
+          }
+        }
         if (m.isOutOfBounds(this.worldWidth, this.worldHeight)) {
           m.dead = true;
         }
+      }
+      if (spawnedFragments.length > 0) {
+        this.meteors.push(...spawnedFragments);
       }
       this.meteors = this.meteors.filter((m) => !m.dead);
     }
